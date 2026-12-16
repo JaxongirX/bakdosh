@@ -122,48 +122,9 @@ footer{max-width:760px;margin:auto;padding:0 16px 40px;color:var(--mute);font-si
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sw" id="sbody"></div></div>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>
-window.BAKDOSH_CONFIG = {
-  // Firebase sozlamasini shu yerga qo'ying (YORIQNOMA.md, 4-qadam).
-  firebase: null
-};
-
-</script>
-<script>
-/* Bakdosh: OpenStreetMap ma'lumotini ilova formatiga o'tkazish.
-   Ma'lumot © OpenStreetMap ishtirokchilari, ODbL litsenziyasi. */
-(function(root){
-const BBOX_TASHKENT=[41.15,69.05,41.45,69.50];
-// Butun O'zbekiston bo'yicha amenity=fuel (OpenStreetMap). bbox berilsa, faqat o'sha hudud.
-const query=bbox=>bbox?`[out:json][timeout:60];(node["amenity"="fuel"](${bbox});way["amenity"="fuel"](${bbox}););out center tags;`
- :`[out:json][timeout:90];area["ISO3166-1"="UZ"][admin_level=2]->.a;(node["amenity"="fuel"](area.a);way["amenity"="fuel"](area.a););out center tags;`;
-const MIRRORS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
-const yes=v=>v&&v!=="no";
-function fuelsOf(t){const f=[];const nm=[t.name,t["name:ru"],t["name:uz"],t.brand,t.operator,t.description].filter(Boolean).join(" ").toLowerCase();
- if(yes(t["fuel:cng"])||/метан|metan|агнкс|agnks|\bcng\b|компрессор/.test(nm))f.push("metan");
- if(yes(t["fuel:lpg"])||/пропан|propan|агзс|agzs|\blpg\b|газ.?заправ/.test(nm))f.push("propan");
- if(yes(t["fuel:octane_80"]))f.push("ai80");
- if(yes(t["fuel:octane_91"])||yes(t["fuel:octane_92"]))f.push("ai92");
- if(yes(t["fuel:octane_95"]))f.push("ai95");
- if(yes(t["fuel:diesel"]))f.push("diesel");
- return f}
-function convert(json){const out=[],seen=new Set();for(const e of (json&&json.elements)||[]){const la=e.lat!=null?e.lat:e.center&&e.center.lat,lo=e.lon!=null?e.lon:e.center&&e.center.lon;if(la==null||lo==null)continue;
- const id=(e.type==="way"?"w":e.type==="relation"?"r":"n")+e.id;if(seen.has(id))continue;seen.add(id);const t=e.tags||{};
- const name=t.name||t["name:uz"]||t["name:ru"]||t["name:en"]||"";const brand=t.brand||t.operator||"";
- const addr=[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");const city=t["addr:city"]||"";
- out.push([id,name,+la.toFixed(6),+lo.toFixed(6),fuelsOf(t),brand,addr,city])}
- return out}
-async function fetchLive(bbox){let last;for(const u of MIRRORS){try{const ac=typeof AbortController!=="undefined"?new AbortController():null;const tm=ac&&setTimeout(()=>ac.abort(),100000);const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(query(bbox)),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac&&ac.signal});if(tm)clearTimeout(tm);if(!r.ok)throw new Error(r.status);return convert(await r.json())}catch(e){last=e}}throw last}
-const api={convert,fetchLive,query,BBOX_TASHKENT};
-if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BakdoshOSM=api;
-})(this);
-
-</script>
+<script src="osm.js"></script>
 <script>
 {
-// Umumiy baza sozlamasi config.js faylida (YORIQNOMA.md ga qarang). Bu faylni o'zgartirish shart emas.
-const FIREBASE_CONFIG=(window.BAKDOSH_CONFIG&&window.BAKDOSH_CONFIG.firebase)||null;
-
 // ---- Tarjimalar / Переводы / Translations ----
 const TR={
 uz:{previewNote:"Bu Claude ichidagi ko'rinish: tashqi xarita va OpenStreetMap ma'lumoti bu yerda yuklanmaydi. Haqiqiy xarita va shoxobchalar Vercel saytida va @bakdosh_bot ichida ochiladi.",loading:"Shoxobchalar yuklanmoqda…",loadFail:"Shoxobchalarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",retry:"Qayta urinish",station:"Yoqilg'i shoxobchasi",unknownFuel:"yoqilg'i turi hali yozilmagan",region:"Hudud",tashkent:"Toshkent tumanlari",cities:"Shaharlar",inView:n=>"Xaritada "+n+" ta shoxobcha",more:"Ko'proq ko'rish uchun xaritani yaqinlashtiring",source:"Shoxobchalar joyi: © OpenStreetMap ishtirokchilari (ODbL). Bor-yo'qligi va narxni haydovchilar yozadi.",mapOff:"Xarita rasmi yuklanmadi, shoxobchalar ro'yxatda.",tagline:"Haydovchilarning yo'ldoshi · Toshkent",intro:"Shoxobchani bosing: yoqilg'i bormi va narxi qancha, bir tugma bilan yozing.",
@@ -184,6 +145,7 @@ note:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" hozircha ilova
 modeLocal:"Xabarlar faqat shu telefonda saqlanadi.",modeDb:"Xabarlar umumiy bazada: bir necha soniyada hammaga ko'rinadi.",
 loadErr:"Ma'lumotni yuklab bo'lmadi",saveErr:"Saqlanmadi. Yozish huquqi kerak bo'lishi mumkin.",dbErr:"Umumiy bazaga ulanib bo'lmadi, xabarlar shu telefonda saqlanadi",
 sample:"Bakdosh sinov versiyasi. Shoxobchalar ro'yxati namuna: nomlar, joylar va narxlar haqiqiy emas.",
+needTg:"Yozish uchun Telegram'dagi @bakdosh_bot orqali kiring",noDb:"Umumiy baza hali ulanmagan: xabarlar faqat shu telefonda saqlanadi.",alertSet:"Yoqilg'i kelsa, bot Telegram'da yozadi",noteDb:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" yoqilsa, bot Telegram'da yozadi.",
 kinds:["Metan shoxobchasi","Propan shoxobchasi","Benzin shoxobchasi","Metan va benzin"]},
 ru:{previewNote:"Это предпросмотр внутри Claude: внешняя карта и данные OpenStreetMap здесь не загружаются. Настоящая карта и заправки открываются на сайте Vercel и в @bakdosh_bot.",loading:"Загружаем заправки…",loadFail:"Не удалось загрузить заправки. Проверьте интернет и попробуйте снова.",retry:"Повторить",station:"Заправка",unknownFuel:"вид топлива ещё не указан",region:"Регион",tashkent:"Районы Ташкента",cities:"Города",inView:n=>"На карте: "+n,more:"Приблизьте карту, чтобы увидеть больше",source:"Расположение заправок: © участники OpenStreetMap (ODbL). Наличие и цены отмечают водители.",mapOff:"Карта не загрузилась, заправки в списке.",tagline:"Попутчик водителя · Ташкент",intro:"Нажмите на заправку: отметьте одной кнопкой, есть ли топливо и сколько стоит.",
 sec:{fuel:"Топливо",road:"Дороги",wash:"Автомойки",service:"Автосервис"},soon:"скоро",soonT:"— раздел скоро появится",
@@ -203,6 +165,7 @@ note:"Отметка +10, цена +5, проверка +2 балла. «Соо�
 modeLocal:"Отметки сохраняются только на этом телефоне.",modeDb:"Отметки в общей базе: видны всем через несколько секунд.",
 loadErr:"Не удалось загрузить данные",saveErr:"Не сохранилось. Возможно, нужны права на запись.",dbErr:"Нет связи с общей базой, отметки сохраняются на этом телефоне",
 sample:"Тестовая версия Bakdosh. Список заправок — образец: названия, места и цены не настоящие.",
+needTg:"Чтобы отмечать, откройте через @bakdosh_bot в Telegram",noDb:"Общая база ещё не подключена: отметки только на этом телефоне.",alertSet:"Когда топливо появится, бот напишет в Telegram",noteDb:"Отметка +10, цена +5, проверка +2 балла. Если включить «Сообщить», бот напишет в Telegram.",
 kinds:["АГНКС (метан)","АГЗС (пропан)","АЗС (бензин)","АЗС + метан"]},
 en:{previewNote:"This is a preview inside Claude: outside map tiles and OpenStreetMap data don't load here. The real map and stations open on the Vercel site and in @bakdosh_bot.",loading:"Loading stations…",loadFail:"Couldn't load stations. Check your connection and try again.",retry:"Retry",station:"Fuel station",unknownFuel:"fuel types not reported yet",region:"Region",tashkent:"Tashkent districts",cities:"Cities",inView:n=>n+" stations on the map",more:"Zoom in to see more",source:"Station locations: © OpenStreetMap contributors (ODbL). Availability and prices come from drivers.",mapOff:"Map tiles didn't load, stations are in the list.",tagline:"The driver's companion · Tashkent",intro:"Tap a station: report with one button whether it has fuel and what it costs.",
 sec:{fuel:"Fuel",road:"Roads",wash:"Car wash",service:"Repair"},soon:"soon",soonT:"section is coming soon",
@@ -222,6 +185,7 @@ note:"Report +10, price +5, check +2 points. \"Tell me\" works only while the ap
 modeLocal:"Reports are saved on this phone only.",modeDb:"Reports are shared: everyone sees them within seconds.",
 loadErr:"Couldn't load data",saveErr:"Not saved. You may need write access.",dbErr:"Couldn't reach the shared database, reports stay on this phone",
 sample:"Bakdosh test version. Stations are samples: names, places and prices are not real.",
+needTg:"To report, open the app from @bakdosh_bot in Telegram",noDb:"Shared database isn't connected yet: reports stay on this phone.",alertSet:"The bot will message you on Telegram when it's back",noteDb:"Report +10, price +5, check +2 points. Turn on \"Tell me\" and the bot messages you on Telegram.",
 kinds:["CNG station","LPG station","Petrol station","CNG + petrol"]}};
 const LANGS=[["uz","UZ"],["ru","RU"],["en","EN"]];
 // Bo'limlar: hozir faqat "fuel" ishlaydi. Yangi bo'lim qo'shish uchun shu ro'yxatga va TR ga yozing.
@@ -237,7 +201,7 @@ const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:L
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
 if(!FUELS.includes(st.fuel))st.fuel="metan";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
-let db=null,map=null,layer=null,meMarker=null;const MK=new Map();
+let db=null,cloud=null,map=null,layer=null,meMarker=null;const MK=new Map();
 const $=s=>document.querySelector(s);
 const T_=()=>TR[st.lang]||TR.uz;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -260,7 +224,7 @@ return{k,at:last.at,qi:k==="no"?null:qi}}
 // Narx: shu shoxobcha va yoqilg'i uchun 14 kun ichidagi eng oxirgi narx xabari.
 function price(sid,fuel){let best=null;const cut=Date.now()-14*864e5;for(const p of st.prices){if(p.sid!==sid||p.fuel!==fuel||p.at<cut)continue;if(!best||p.at>best.at)best=p}
 if(!best)return null;const ok=st.confirms.filter(c=>c.rid===best.id&&c.ok&&c.uid!==best.uid).length;return{...best,ok}}
-function myPoints(){return st.reports.filter(r=>r.uid===st.uid).length*10+st.prices.filter(p=>p.uid===st.uid).length*5+st.confirms.filter(c=>c.uid===st.uid).length*2}
+function myPoints(){if(cloud)return cloud.points;return st.reports.filter(r=>r.uid===st.uid).length*10+st.prices.filter(p=>p.uid===st.uid).length*5+st.confirms.filter(c=>c.uid===st.uid).length*2}
 const fuelName=f=>T_().fuel[f][0],unit=f=>T_().fuel[f][1];
 const priceHTML=p=>p?`${money(p.p)} <small>${T_().cur}${T_().per}${unit(p.fuel)}</small>`:`<small>${T_().noPrice}</small>`;
 
@@ -313,22 +277,24 @@ ${canOk?`<button class="ok" data-pok="${esc(p.id)}">✓ ${t.confirmPrice}</butto
 <form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.fuel)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
 <div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button></div>
 <h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?t.st.go+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):t.st.no} · ${ago(r.at)}${r.geo?"":" · "+t.noGeo} · ${t.trust} ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
-<p class="note">${t.note}</p>`;
+<p class="note">${cloud?t.noteDb:t.note}</p>`;
 $("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
 try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.show()}catch(e){}
 }
 function closeSheet(){st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
 function save(kind,obj){
-if(db){db.doc(kind+"/"+obj.id).set(obj).catch(()=>toast(T_().saveErr));return}
+if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{toast(e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
 st[kind].push(obj);const cut=Date.now()-864e5,pcut=Date.now()-14*864e5;
 st.reports=st.reports.filter(r=>r.at>cut);st.confirms=st.confirms.filter(c=>c.at>pcut);st.prices=st.prices.filter(p=>p.at>pcut);
 LS.set("bk_reports",st.reports);LS.set("bk_confirms",st.confirms);LS.set("bk_prices",st.prices);render()}
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-function report(s,q){const t=T_(),sid=st.sel,s0=SI.get(sid),now=Date.now();
+// Umumiy bazaga faqat Telegram orqali kirgan haydovchi yozadi.
+function blocked(){if(!cloud||cloud.me)return false;toast(T_().needTg);haptic("warning");if(!cloud.init)window.open("https://t.me/bakdosh_bot","_blank","noopener");return true}
+function report(s,q){if(blocked())return;const t=T_(),sid=st.sel,s0=SI.get(sid),now=Date.now();
 if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.fuel&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
 let geo=false;if(st.pos){geo=km(st.pos[0],st.pos[1],s0.la,s0.lo)<=0.3;if(!geo)toast(t.far)}
 haptic("success");save("reports",{id:nid("r"),sid,fuel:st.fuel,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(geo||!st.pos)toast(t.thanks)}
-function setPrice(raw){const t=T_(),sid=st.sel,now=Date.now(),v=Number(String(raw).replace(/[^\d]/g,""));
+function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,now=Date.now(),v=Number(String(raw).replace(/[^\d]/g,""));
 if(!v||v<500||v>100000){toast(t.priceBad);haptic("error");return}
 if(st.prices.some(p=>p.uid===st.uid&&p.sid===sid&&p.fuel===st.fuel&&now-p.at<6e5)){toast(t.limit);return}
 $("#pin").value="";haptic("success");save("prices",{id:nid("p"),sid,fuel:st.fuel,p:v,at:now,uid:st.uid});toast(t.priceThanks)}
@@ -342,13 +308,18 @@ else if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
 else if(t.dataset.s){sheet(t.dataset.s)}
 else if(t.hasAttribute("data-close")){closeSheet()}
 else if(t.dataset.r){report(t.dataset.r,+t.dataset.q)}
-else if(t.hasAttribute("data-sub")){const k=st.sel+"|"+st.fuel;st.subs[k]=!st.subs[k];LS.set("bk_subs",st.subs);sheet(st.sel,true)}
-else if(t.dataset.c){const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});toast(T_().thanks2)}
-else if(t.dataset.pok){const rid=t.dataset.pok;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;haptic("success");save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:true,at:Date.now()});toast(T_().thanks2)}
+else if(t.hasAttribute("data-sub")){if(blocked())return;const k=st.sel+"|"+st.fuel;st.subs[k]=!st.subs[k];if(cloud)cloud.watch(st.sel,st.fuel,st.subs[k]);LS.set("bk_subs",st.subs);sheet(st.sel,true)}
+else if(t.dataset.c){if(blocked())return;const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});toast(T_().thanks2)}
+else if(t.dataset.pok){if(blocked())return;const rid=t.dataset.pok;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;haptic("success");save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:true,at:Date.now()});toast(T_().thanks2)}
 else if(t.hasAttribute("data-retry")){loadStations()}
 else if(t.id==="sort"){st.sort=st.sort==="cheap"?"near":"cheap";LS.set("bk_sort",st.sort);render()}
-else if(t.id==="loc"){if(!navigator.geolocation){toast(T_().noLoc);return}navigator.geolocation.getCurrentPosition(p=>{st.pos=[p.coords.latitude,p.coords.longitude];
-if(map){if(meMarker)meMarker.remove();meMarker=window.L.circleMarker(st.pos,{radius:9,color:"#fff",weight:3,fillColor:"#0f6bff",fillOpacity:1}).addTo(map);map.setView(st.pos,15)}render()},()=>toast(T_().noLoc),{timeout:8000,enableHighAccuracy:true})}});
+else if(t.id==="loc"){locate()}});
+function locate(){const bad=()=>toast(T_().noLoc),tg=window.Telegram&&window.Telegram.WebApp;
+const got=(la,lo)=>{st.pos=[la,lo];if(map){if(meMarker)meMarker.remove();meMarker=window.L.circleMarker(st.pos,{radius:9,color:"#fff",weight:3,fillColor:"#0f6bff",fillOpacity:1}).addTo(map);const near=S.filter(s=>!s.f.length||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
+if(near.length)map.fitBounds([st.pos,...near.map(x=>[x[1].la,x[1].lo])],{padding:[30,30],maxZoom:15,animate:false});else map.setView(st.pos,14,{animate:false})}render()};
+const geo=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>got(p.coords.latitude,p.coords.longitude),bad,{timeout:8000,enableHighAccuracy:true}):bad();
+const m=tg&&tg.initData&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;if(!m)return geo();
+const go=()=>m.getLocation(l=>l?got(l.latitude,l.longitude):geo());m.isInited?go():m.init(go)}
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&st.sel)closeSheet();if(e.key==="Enter"&&e.target.matches("li.st"))sheet(e.target.dataset.s)});
 $("#dist").addEventListener("change",e=>{const v=e.target.value,z=DIST.find(x=>x[0]===v),c=CITIES.find(x=>x[0]===v);if(z)goTo(z[1],z[2],14);else if(c)goTo(c[1],c[2],12)});
 
@@ -363,7 +334,7 @@ function setStations(rows){S=rows.map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3],f:(r[4
 if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=window.L.circleMarker([s.la,s.lo],{radius:8,color:"#fff",weight:2,fillColor:COL.none,fillOpacity:.95});m.on("click",()=>sheet(s.id));MK.set(s.id,m)}}
 st.load="ok";render()}
 async function loadStations(){st.load="loading";render();
-try{const r=await fetch("stations.json",{cache:"no-cache"});if(r.ok){const j=await r.json();if(j&&j.s&&j.s.length){setStations(j.s);return}}}catch(e){}
+try{const r=await fetch("/api/stations");if(r.ok){const j=await r.json();if(j&&j.s&&j.s.length){setStations(j.s);return}}}catch(e){}
 const c=LS.get("bk_osm",null);if(c&&c.s&&c.s.length&&Date.now()-c.at<7*864e5){setStations(c.s);return}
 try{const rows=await window.BakdoshOSM.fetchLive();if(!rows.length)throw 0;LS.set("bk_osm",{at:Date.now(),s:rows});setStations(rows)}
 catch(e){if(c&&c.s&&c.s.length){setStations(c.s);return}st.load="fail";render()}}
@@ -378,10 +349,21 @@ function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,ps
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
 d.collection("prices").where("at",">",psince).onSnapshot(s=>{st.prices=s.docs.map(x=>x.data());render()},()=>{});
 d.collection("confirms").where("at",">",psince).onSnapshot(s=>{st.confirms=s.docs.map(x=>x.data());render()},()=>{})}
-const addScript=src=>new Promise((ok,bad)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=bad;document.head.appendChild(e)});
+// ---- Umumiy baza: /api/data (Vercel + Postgres) ----
+async function connect(){
+const call=async(body)=>{const r=await fetch("/api/data",body&&{method:"POST",headers:{"Content-Type":"application/json","X-Init-Data":cloud.init},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(r.status),{code:j.code});return j};
+const K=["reports","prices","confirms"],mine=[];
+const apply=j=>{const cut=Date.now()-6e4;for(const k of K){const have=new Set(j[k].map(x=>x.id));st[k]=j[k].concat(mine.filter(m=>m.kind===k&&m.seen>cut&&!have.has(m.doc.id)).map(m=>m.doc))}render()};
+const first=await call();
+cloud={init:(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData)||"",me:false,points:0,
+ async watch(sid,fuel,on){try{await call({kind:"watch",sid,fuel,on});if(on){toast(T_().alertSet);try{window.Telegram.WebApp.requestWriteAccess()}catch(e){}}}catch(e){st.subs[sid+"|"+fuel]=!on;LS.set("bk_subs",st.subs);toast(T_().saveErr);render()}}};
+db={doc:p=>({set:async o=>{const kind=p.split("/")[0],j=await call({kind,...o,pos:st.pos});mine.push({kind,doc:j.doc,seen:Date.now()});if(!st[kind].some(x=>x.id===j.doc.id))st[kind].push(j.doc);cloud.points=j.points;render()}})};
+st.db=true;staticText();apply(first);
+if(cloud.init)try{const m=await call({kind:"me"});cloud.me=true;cloud.points=m.points;st.uid=m.uid;st.subs=Object.fromEntries(m.subs.map(k=>[k,true]));render()}catch(e){}
+setInterval(()=>{if(!document.hidden)call().then(apply).catch(()=>{})},20000)}
 if(window.claude&&window.claude.use){window.claude.use("db").then(async d=>{if(!d)return;try{const u=await window.claude.use("user");const id=u&&await u.id();if(id)st.uid=id}catch(e){}live(d)}).catch(()=>{})}
-else if(FIREBASE_CONFIG){const V="https://www.gstatic.com/firebasejs/10.12.2/";addScript(V+"firebase-app-compat.js").then(()=>addScript(V+"firebase-firestore-compat.js")).then(()=>{const app=firebase.initializeApp(FIREBASE_CONFIG),fs=app.firestore();
-live({doc:p=>fs.doc(p),collection:p=>fs.collection(p)})}).catch(()=>toast(T_().dbErr))}
+else window.addEventListener("load",()=>connect().catch(()=>{$("#mode").textContent=T_().noDb}));
 }
 </script>
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>

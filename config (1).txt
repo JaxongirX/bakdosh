@@ -1,4 +1,0 @@
-window.BAKDOSH_CONFIG = {
-  // Firebase sozlamasini shu yerga qo'ying (YORIQNOMA.md, 2-qadam).
-  firebase: null
-};
