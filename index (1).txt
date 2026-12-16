@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bakdosh</title>
+<meta name="claude:search" content="Bakdosh, a mobile web app and Telegram mini app prototype for drivers in Tashkent that shows which filling stations have methane, propane or petrol available right now. Drivers tap one button to report gas available, not available or a long queue, and confirm other drivers' reports. Dark road-style screen with a dot map, a station list and colour-coded statuses, like a crowdsourced fuel finder or GasBuddy-style app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#12161c);--card:light-dark(#ffffff,#1b212a);--ink:light-dark(#14181f,#eef1f4);--mute:light-dark(#5d6672,#9aa4b2);--line:light-dark(#dde1e6,#2a323d);--go:#1fbf6a;--no:#ef4b4b;--wait:#f5a524;--old:#7c8794;--acc:light-dark(#0f6bff,#5aa0ff);--brand:#ff7a1a;--brand2:#ffb547}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+header{padding:16px 16px 8px;max-width:760px;margin:auto}
+h1{font-size:30px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+.brand{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.logo{width:48px;height:48px;flex:none}
+.brand .sub{margin:2px 0 0}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 2px;scrollbar-width:none}
+.tab{flex:none;border:0;background:none;padding:8px 4px;margin-right:12px;min-height:44px;font-weight:800;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
+.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--brand)}
+.tab small{font-weight:600;font-size:11px;margin-left:4px;color:var(--mute)}
+.sub{color:var(--mute);margin:0 0 12px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:600}
+.chip[aria-pressed=true]{background:var(--brand);color:#1a0f00;border-color:var(--brand)}
+.tools{margin-top:10px;justify-content:space-between}
+.pts{font-weight:800}
+select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 10px;font-size:16px}
+main{max-width:760px;margin:auto;padding:0 16px 24px}
+#map{width:100%;height:auto;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;margin:8px 0 14px;aspect-ratio:1000/860}
+#map text{fill:var(--mute);font-size:26px;font-family:Manrope,sans-serif}
+#map .dot{cursor:pointer;stroke:var(--card);stroke-width:5}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:-6px 0 12px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 12px;align-items:center;cursor:pointer}
+li.st:focus-visible,button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.b{width:14px;height:14px;border-radius:50%}
+.nm{font-weight:700}
+.meta{grid-column:2/4;color:var(--mute);font-size:14px}
+.stt{font-weight:700;font-size:14px;text-align:end}
+.go{background:var(--go)}.no{background:var(--no)}.wait{background:var(--wait)}.old,.none{background:var(--old)}
+.tgo{color:var(--go)}.tno{color:var(--no)}.twait{color:var(--wait)}.told,.tnone{color:var(--mute)}
+#sheet{position:fixed;inset:auto 0 0 0;max-height:88vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px 24px;box-shadow:0 -10px 40px #0006;transform:translateY(105%);transition:transform .2s}
+#sheet.on{transform:none}
+@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+.sw{max-width:720px;margin:auto}
+.sh{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.x{border:0;background:none;font-size:28px;min-width:44px;min-height:44px;cursor:pointer}
+.big{font-size:22px;font-weight:800;margin:6px 0 2px}
+.rep{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.rep button{min-height:56px;border-radius:14px;border:0;font-weight:800;cursor:pointer;color:#fff}
+.rep .full{grid-column:1/3}
+.sec{border:1px solid var(--line);background:none;border-radius:12px;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer}
+.links a{color:var(--acc);font-weight:700;margin-right:14px;line-height:44px}
+h3{font-size:16px;margin:16px 0 8px}
+.rl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
+.rl button{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
+footer{max-width:760px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:600;max-width:92vw;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="var(--brand)"/><path d="M24 9c-6 8-11 13.5-11 20a11 11 0 0 0 22 0c0-6.5-5-12-11-20z" fill="#1a0f00"/><path d="M24 22c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z" fill="var(--brand2)"/></svg>
+<div><h1>Bakdosh</h1><p class="sub">Haydovchilarning yo'ldoshi · Toshkent</p></div></div>
+<nav class="tabs" id="tabs" aria-label="Bo'limlar"></nav>
+<p class="sub">Qaysi shoxobchada hozir yoqilg'i borligini haydovchilar o'zi yozadi.</p>
+<div class="row" id="fuels" role="group" aria-label="Yoqilg'i turi"></div>
+<div class="row tools">
+<div class="row"><button class="chip" id="loc">Joylashuvim</button>
+<select id="dist" aria-label="Tuman"><option value="">Tumanni tanlang</option></select></div>
+<span class="pts" id="pts">Ballaringiz: 0</span>
+</div>
+</header>
+<main>
+<svg id="map" viewBox="0 0 1000 860" role="img" aria-label="Shoxobchalar xaritasi"></svg>
+<div class="legend"><span><i class="go"></i>Bor</span><span><i class="wait"></i>Navbat katta</span><span><i class="no"></i>Yo'q</span><span><i class="old"></i>Eski yoki ma'lumot yo'q</span></div>
+<ul id="list"></ul>
+</main>
+<footer>
+<p id="mode">Xabarlar shu qurilmada saqlanadi.</p>
+<p>Bakdosh sinov versiyasi. Shoxobchalar ro'yxati namuna: nomlar va joylar taxminiy, haqiqiy shoxobchalar emas. Pilotdan oldin haqiqiy ro'yxat bilan almashtiriladi.</p>
+</footer>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sw" id="sbody"></div></div>
+<div id="toast" role="status"></div>
+<script src="config.js"></script>
+<script>
+{
+// Umumiy baza sozlamasi config.js faylida (YORIQNOMA.md ga qarang). Bu faylni o'zgartirish shart emas.
+const FIREBASE_CONFIG=(window.BAKDOSH_CONFIG&&window.BAKDOSH_CONFIG.firebase)||null;
+// Bo'limlar: hozir faqat "Yoqilg'i" ishlaydi. Yangi bo'lim qo'shish uchun shu ro'yxatga yozing.
+const SECTIONS=[["fuel","Yoqilg'i",true],["road","Yo'l holati",false],["wash","Avtoyuvish",false],["service","Ustaxona",false]];
+const FUELS=[["metan","Metan"],["propan","Propan"],["ai80","AI-80"],["ai92","AI-92"],["ai95","AI-95"]];
+const FN=Object.fromEntries(FUELS);
+const D=[["Chilonzor",41.274,69.204],["Yunusobod",41.366,69.287],["Mirzo Ulug'bek",41.327,69.336],["Yakkasaroy",41.289,69.256],["Sergeli",41.227,69.219],["Shayxontohur",41.326,69.232],["Olmazor",41.346,69.212],["Yashnobod",41.292,69.338],["Mirobod",41.296,69.283],["Uchtepa",41.301,69.172],["Bektemir",41.212,69.331],["Yangihayot",41.203,69.192]];
+const S=[];
+const kinds=[["Metan shoxobchasi",["metan"]],["Propan shoxobchasi",["propan"]],["Benzin shoxobchasi",["ai80","ai92","ai95"]],["Metan va benzin",["metan","ai92","ai95"]]];
+D.forEach(([d,la,lo],i)=>{for(let j=0;j<3;j++){const k=kinds[(i+j)%4];S.push({id:"s"+i+"_"+j,n:k[0]+" ("+d+" "+(j+1)+")",d,la:la+[0.006,-0.005,0.002][j],lo:lo+[-0.007,0.004,0.009][j],f:k[1]})}});
+const LS={get(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const st={fuel:LS.get("bk_fuel","metan"),reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),uid:LS.get("bk_uid",null),src:"local",sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{}};
+if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
+let db=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",3200)};
+const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+const ago=m=>m<1?"hozirgina":m<60?m+" daqiqa oldin":Math.floor(m/60)+" soat oldin";
+const QL=["navbat yo'q","navbat o'rtacha","navbat katta"];
+function trust(){const by=new Map(st.reports.map(r=>[r.id,r])),t={};for(const c of st.confirms){const r=by.get(c.rid);if(!r||c.uid===r.uid)continue;t[r.uid]=(t[r.uid]||0)+(c.ok?0.5:-1)}return u=>Math.max(0.2,Math.min(3,1+(t[u]||0)))}
+function status(sid,fuel,T){const now=Date.now();let yes=0,no=0,last=null;const q=[0,0,0];
+for(const r of st.reports){if(r.sid!==sid||r.fuel!==fuel)continue;const age=(now-r.at)/6e4;if(age>180||age<-5)continue;const w=T(r.uid)*Math.pow(0.5,age/30)*(r.geo?1:0.6);if(r.s==="bor"){yes+=w;if(r.q>=0&&r.q<=2)q[r.q]+=w}else no+=w;if(!last||r.at>last.at)last=r}
+if(!last)return{k:"none",t:"Ma'lumot yo'q"};
+const m=Math.max(0,Math.round((now-last.at)/6e4));let k=yes>=no?"go":"no";const mq=Math.max(...q),qi=mq>0?q.indexOf(mq):null;
+if(k==="go"&&qi===2)k="wait";if(m>60)k="old";
+const t={go:"Bor",wait:"Bor, navbat katta",no:"Yo'q",old:"Eski ma'lumot"}[k];
+return{k,t,m,qi:k==="no"?null:qi}}
+function myPoints(){return st.reports.filter(r=>r.uid===st.uid).length*10+st.confirms.filter(c=>c.uid===st.uid).length*2}
+function visible(){return S.filter(s=>s.f.includes(st.fuel))}
+function render(){
+const T=trust();
+$("#tabs").innerHTML=SECTIONS.map(([k,n,on])=>`<button class="tab" data-tab="${k}"${on?' aria-current="page"':""}>${n}${on?"":"<small>tez orada</small>"}</button>`).join("");
+$("#fuels").innerHTML=FUELS.map(([k,n])=>`<button class="chip" data-f="${k}" aria-pressed="${k===st.fuel}">${n}</button>`).join("");
+const V=visible().map(s=>({s,x:status(s.id,st.fuel,T),d:st.pos?km(st.pos[0],st.pos[1],s.la,s.lo):null}));
+const rank={go:0,wait:1,old:2,none:3,no:4};
+V.sort((a,b)=>a.d!=null?a.d-b.d:rank[a.x.k]-rank[b.x.k]||a.s.n.localeCompare(b.s.n));
+const X=lo=>(lo-69.14)/0.22*1000,Y=la=>(41.39-la)/0.2*860;
+let g=D.map(([d,la,lo])=>`<text x="${X(lo)}" y="${Y(la)-22}" text-anchor="middle">${esc(d)}</text>`).join("");
+g+=V.map(({s,x})=>`<circle class="dot ${x.k}" data-s="${s.id}" cx="${X(s.lo).toFixed(1)}" cy="${Y(s.la).toFixed(1)}" r="16" fill="var(--${{go:"go",wait:"wait",no:"no",old:"old",none:"old"}[x.k]})"><title>${esc(s.n)}: ${x.t}</title></circle>`).join("");
+if(st.pos)g+=`<circle cx="${X(st.pos[1])}" cy="${Y(st.pos[0])}" r="12" fill="var(--acc)"/><text x="${X(st.pos[1])}" y="${Y(st.pos[0])+44}" text-anchor="middle">Siz</text>`;
+$("#map").innerHTML=g;
+$("#list").innerHTML=V.map(({s,x,d})=>`<li class="st" tabindex="0" data-s="${s.id}"><span class="b ${x.k}"></span><span class="nm">${esc(s.n)}</span><span class="stt t${x.k}">${x.t}</span><span class="meta">${x.m!=null?ago(x.m):"Hali hech kim yozmagan"}${x.qi!=null?" · "+QL[x.qi]:""}${d!=null?" · "+d.toFixed(1)+" km":""}</span></li>`).join("");
+$("#pts").textContent="Ballaringiz: "+myPoints();
+for(const {s,x} of V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait")toast(s.n+": "+FN[st.fuel]+" paydo bo'ldi");st.seen[key]=x.k}
+if(st.sel)sheet(st.sel,true);
+}
+function sheet(id,keep){
+const s=S.find(z=>z.id===id);if(!s)return;st.sel=id;const T=trust(),x=status(id,st.fuel,T),key=id+"|"+st.fuel;
+const rs=st.reports.filter(r=>r.sid===id&&r.fuel===st.fuel).sort((a,b)=>b.at-a.at).slice(0,6);
+const cf=rid=>st.confirms.filter(c=>c.rid===rid);
+$("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(s.n)}</div><div class="sub">${esc(s.d)} tumani · ${s.f.map(f=>FN[f]).join(", ")}</div></div><button class="x" data-close aria-label="Yopish">×</button></div>
+<div class="big t${x.k}">${FN[st.fuel]}: ${x.t}</div><div class="sub">${x.m!=null?"Oxirgi xabar "+ago(x.m)+(x.qi!=null?" · "+QL[x.qi]:""):"Birinchi bo'lib xabar bering"}</div>
+<div class="rep"><button class="go" data-r="bor" data-q="0">Bor, navbat yo'q</button><button class="go" data-r="bor" data-q="1">Bor, navbat o'rtacha</button><button class="wait" data-r="bor" data-q="2">Bor, navbat katta</button><button class="no" data-r="yoq">Yo'q</button></div>
+<div class="row"><button class="sec" data-sub>${st.subs[key]?"Kuzatish yoqilgan ✓":"Yoqilg'i kelsa xabar ber"}</button></div>
+<div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">Yandex'da yo'l</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">Google'da yo'l</a></div>
+<h3>Oxirgi xabarlar</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?"Bor"+(r.q>=0&&r.q<=2?", "+QL[r.q]:""):"Yo'q"} · ${ago(Math.max(0,Math.round((Date.now()-r.at)/6e4)))}${r.geo?"":" · joyi tekshirilmagan"} · ishonch ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?"<span>siz</span>":did?"<span>baholadingiz</span>":`<span><button data-c="${esc(r.id)}" data-ok="1">To'g'ri</button> <button data-c="${esc(r.id)}" data-ok="0">Noto'g'ri</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">Hozircha xabar yo'q.</p>`}
+<p class="sub">Xabar uchun +10 ball, boshqalarni tekshirish uchun +2 ball. "Yoqilg'i kelsa xabar ber" hozircha ilova ochiq turganda ishlaydi; botga ulanganda Telegram xabari keladi.</p>`;
+$("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
+try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.show()}catch(e){}
+}
+function closeSheet(){st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
+function save(kind,obj){
+if(db){db.doc(kind+"/"+obj.id).set(obj).catch(()=>toast("Saqlanmadi. Sahifaga yozish huquqi kerak bo'lishi mumkin."));return}
+const arr=kind==="reports"?st.reports:st.confirms;arr.push(obj);const cut=Date.now()-864e5;
+st.reports=st.reports.filter(r=>r.at>cut);st.confirms=st.confirms.filter(c=>c.at>cut);LS.set("bk_reports",st.reports);LS.set("bk_confirms",st.confirms);render()}
+function report(s,q){const sid=st.sel,s0=S.find(z=>z.id===sid),now=Date.now();
+if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.fuel&&now-r.at<6e5)){toast("Bitta shoxobchaga 10 daqiqada bir marta yozish mumkin");return}
+let geo=false;if(st.pos&&st.pos[2]){const d=km(st.pos[0],st.pos[1],s0.la,s0.lo);geo=d<=0.3;if(!geo)toast("Shoxobchadan uzoqdasiz, xabaringiz kamroq og'irlikda hisoblanadi")}
+try{window.Telegram.WebApp.HapticFeedback.notificationOccurred("success")}catch(e){}
+save("reports",{id:"r"+now.toString(36)+Math.random().toString(36).slice(2,6),sid,fuel:st.fuel,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});toast("Rahmat! +10 ball")}
+document.addEventListener("click",e=>{const t=e.target.closest("[data-tab],[data-f],[data-s],[data-close],[data-r],[data-sub],[data-c],#loc");if(!t)return;
+if(t.dataset.tab){const z=SECTIONS.find(x=>x[0]===t.dataset.tab);if(z&&!z[2])toast(z[1]+" bo'limi tez orada qo'shiladi");return}
+if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
+else if(t.dataset.s){sheet(t.dataset.s)}
+else if(t.hasAttribute("data-close")){closeSheet()}
+else if(t.dataset.r){report(t.dataset.r,+t.dataset.q)}
+else if(t.hasAttribute("data-sub")){const k=st.sel+"|"+st.fuel;st.subs[k]=!st.subs[k];LS.set("bk_subs",st.subs);sheet(st.sel,true)}
+else if(t.dataset.c){const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:rid+"_"+String(st.uid).replace(/[^\w-]/g,""),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});toast("Rahmat! +2 ball")}
+else if(t.id==="loc"){if(!navigator.geolocation){toast("Joylashuvni olib bo'lmadi, tumanni tanlang");return}navigator.geolocation.getCurrentPosition(p=>{st.pos=[p.coords.latitude,p.coords.longitude,true];render()},()=>toast("Joylashuvni olib bo'lmadi, tumanni tanlang"),{timeout:8000})}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&st.sel)closeSheet();if(e.key==="Enter"&&e.target.matches("li.st"))sheet(e.target.dataset.s)});
+$("#dist").innerHTML+=D.map(([d])=>`<option>${esc(d)}</option>`).join("");
+$("#dist").addEventListener("change",e=>{const z=D.find(x=>x[0]===e.target.value);st.pos=z?[z[1],z[2],false]:null;render()});
+window.addEventListener("load",()=>{const tg=window.Telegram&&window.Telegram.WebApp;if(!tg)return;try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.dataset.theme=tg.colorScheme;if(tg.BackButton)tg.BackButton.onClick(closeSheet);const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS.set("bk_uid",st.uid)}}catch(e){}});
+render();setInterval(render,60000);
+function live(d,label){db=d;st.src="db";$("#mode").textContent=label;const since=Date.now()-6*3600e3;
+d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast("Xabarlarni yuklab bo'lmadi"));
+d.collection("confirms").where("at",">",since).onSnapshot(s=>{st.confirms=s.docs.map(x=>x.data());render()},()=>{})}
+const addScript=src=>new Promise((ok,bad)=>{const e=document.createElement("script");e.src=src;e.onload=ok;e.onerror=bad;document.head.appendChild(e)});
+if(window.claude&&window.claude.use){window.claude.use("db").then(async d=>{if(!d)return;try{const u=await window.claude.use("user");const id=u&&await u.id();if(id)st.uid=id}catch(e){}
+live(d,"Xabarlar umumiy bazada saqlanadi va bir necha soniyada hammaga ko'rinadi.")}).catch(()=>{})}
+else if(FIREBASE_CONFIG){const V="https://www.gstatic.com/firebasejs/10.12.2/";addScript(V+"firebase-app-compat.js").then(()=>addScript(V+"firebase-firestore-compat.js")).then(()=>{const app=firebase.initializeApp(FIREBASE_CONFIG),fs=app.firestore();
+live({doc:p=>fs.doc(p),collection:p=>fs.collection(p)},"Xabarlar umumiy bazada saqlanadi va bir necha soniyada hammaga ko'rinadi.")}).catch(()=>toast("Umumiy bazaga ulanib bo'lmadi, xabarlar shu telefonda saqlanadi"))}
+}
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js" async></script>
+</body>
+</html>
