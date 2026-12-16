@@ -33,8 +33,8 @@ h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02e
 .hint{background:var(--soft);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;display:flex;gap:10px;align-items:center}
 .hint b{font-size:20px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.fuels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-@media(min-width:600px){.fuels{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.fuels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fuels .chip:first-child{grid-column:span 2}
+@media(min-width:600px){.fuels{grid-template-columns:repeat(8,minmax(0,1fr))}}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 4px;min-height:52px;cursor:pointer;font-weight:800;font-size:14px;line-height:1.15}
 .chip small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
 .chip[aria-pressed=true]{background:var(--brand);color:#1a0f00;border-color:var(--brand)}
@@ -48,6 +48,8 @@ select{min-height:44px;border:1px solid var(--line);background:var(--card);borde
 main{max-width:760px;margin:auto;padding:0 16px 24px}
 #map{width:100%;height:52vh;min-height:300px;background:var(--soft);border:1px solid var(--line);border-radius:18px;margin:8px 0 12px;z-index:0;overflow:hidden}
 .leaflet-container{font:13px Manrope,system-ui,sans-serif}
+.leaflet-tooltip.lb{background:none;border:0;box-shadow:none;padding:0;margin:0;color:#14181f;font:700 10.5px/12px Manrope,system-ui,sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 1px 2px #fff}
+.leaflet-tooltip.lb:before{display:none}
 li.msg{list-style:none;color:var(--mute);padding:12px 4px;font-size:14px}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 12px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
@@ -146,7 +148,7 @@ modeLocal:"Xabarlar faqat shu telefonda saqlanadi.",modeDb:"Xabarlar umumiy baza
 loadErr:"Ma'lumotni yuklab bo'lmadi",saveErr:"Saqlanmadi. Yozish huquqi kerak bo'lishi mumkin.",dbErr:"Umumiy bazaga ulanib bo'lmadi, xabarlar shu telefonda saqlanadi",
 sample:"Bakdosh sinov versiyasi. Shoxobchalar ro'yxati namuna: nomlar, joylar va narxlar haqiqiy emas.",
 needTg:"Yozish uchun Telegram'dagi @bakdosh_bot orqali kiring",noDb:"Umumiy baza hali ulanmagan: xabarlar faqat shu telefonda saqlanadi.",alertSet:"Yoqilg'i kelsa, bot Telegram'da yozadi",noteDb:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" yoqilsa, bot Telegram'da yozadi.",
-kinds:["Metan shoxobchasi","Propan shoxobchasi","Benzin shoxobchasi","Metan va benzin"]},
+all:"Hammasi",allSub:"barcha shoxobcha",short:"AYoQSh",petrol:"Benzin / turi noma'lum",more2:n=>"Yana "+n+" ta shoxobchada yoqilg'i turi hali yozilmagan. Ularni \"Hammasi\"da ko'rasiz.",nothing:"Bu joyda bunday shoxobcha topilmadi. Xaritani suring yoki kichraytiring.",kinds:["Metan shoxobchasi","Propan shoxobchasi","Benzin shoxobchasi","Metan va benzin"]},
 ru:{previewNote:"Это предпросмотр внутри Claude: внешняя карта и данные OpenStreetMap здесь не загружаются. Настоящая карта и заправки открываются на сайте Vercel и в @bakdosh_bot.",loading:"Загружаем заправки…",loadFail:"Не удалось загрузить заправки. Проверьте интернет и попробуйте снова.",retry:"Повторить",station:"Заправка",unknownFuel:"вид топлива ещё не указан",region:"Регион",tashkent:"Районы Ташкента",cities:"Города",inView:n=>"На карте: "+n,more:"Приблизьте карту, чтобы увидеть больше",source:"Расположение заправок: © участники OpenStreetMap (ODbL). Наличие и цены отмечают водители.",mapOff:"Карта не загрузилась, заправки в списке.",tagline:"Попутчик водителя · Ташкент",intro:"Нажмите на заправку: отметьте одной кнопкой, есть ли топливо и сколько стоит.",
 sec:{fuel:"Топливо",road:"Дороги",wash:"Автомойки",service:"Автосервис"},soon:"скоро",soonT:"— раздел скоро появится",
 fuel:{metan:["Метан","м³"],propan:["Пропан","л"],ai80:["АИ-80","л"],ai92:["АИ-92","л"],ai95:["АИ-95","л"],diesel:["Дизель","л"]},
@@ -166,7 +168,7 @@ modeLocal:"Отметки сохраняются только на этом те
 loadErr:"Не удалось загрузить данные",saveErr:"Не сохранилось. Возможно, нужны права на запись.",dbErr:"Нет связи с общей базой, отметки сохраняются на этом телефоне",
 sample:"Тестовая версия Bakdosh. Список заправок — образец: названия, места и цены не настоящие.",
 needTg:"Чтобы отмечать, откройте через @bakdosh_bot в Telegram",noDb:"Общая база ещё не подключена: отметки только на этом телефоне.",alertSet:"Когда топливо появится, бот напишет в Telegram",noteDb:"Отметка +10, цена +5, проверка +2 балла. Если включить «Сообщить», бот напишет в Telegram.",
-kinds:["АГНКС (метан)","АГЗС (пропан)","АЗС (бензин)","АЗС + метан"]},
+all:"Все",allSub:"все заправки",short:"АЗС",petrol:"Бензин / вид не указан",more2:n=>"Ещё "+n+" заправок без указанного вида топлива. Они видны во вкладке «Все».",nothing:"Здесь таких заправок не найдено. Подвиньте или отдалите карту.",kinds:["АГНКС (метан)","АГЗС (пропан)","АЗС (бензин)","АЗС + метан"]},
 en:{previewNote:"This is a preview inside Claude: outside map tiles and OpenStreetMap data don't load here. The real map and stations open on the Vercel site and in @bakdosh_bot.",loading:"Loading stations…",loadFail:"Couldn't load stations. Check your connection and try again.",retry:"Retry",station:"Fuel station",unknownFuel:"fuel types not reported yet",region:"Region",tashkent:"Tashkent districts",cities:"Cities",inView:n=>n+" stations on the map",more:"Zoom in to see more",source:"Station locations: © OpenStreetMap contributors (ODbL). Availability and prices come from drivers.",mapOff:"Map tiles didn't load, stations are in the list.",tagline:"The driver's companion · Tashkent",intro:"Tap a station: report with one button whether it has fuel and what it costs.",
 sec:{fuel:"Fuel",road:"Roads",wash:"Car wash",service:"Repair"},soon:"soon",soonT:"section is coming soon",
 fuel:{metan:["Methane","m³"],propan:["Propane","L"],ai80:["AI-80","L"],ai92:["AI-92","L"],ai95:["AI-95","L"],diesel:["Diesel","L"]},
@@ -186,7 +188,7 @@ modeLocal:"Reports are saved on this phone only.",modeDb:"Reports are shared: ev
 loadErr:"Couldn't load data",saveErr:"Not saved. You may need write access.",dbErr:"Couldn't reach the shared database, reports stay on this phone",
 sample:"Bakdosh test version. Stations are samples: names, places and prices are not real.",
 needTg:"To report, open the app from @bakdosh_bot in Telegram",noDb:"Shared database isn't connected yet: reports stay on this phone.",alertSet:"The bot will message you on Telegram when it's back",noteDb:"Report +10, price +5, check +2 points. Turn on \"Tell me\" and the bot messages you on Telegram.",
-kinds:["CNG station","LPG station","Petrol station","CNG + petrol"]}};
+all:"All",allSub:"every station",short:"Station",petrol:"Petrol / type unknown",more2:n=>n+" more stations have no fuel type yet. See them under \"All\".",nothing:"No such stations here. Move the map or zoom out.",kinds:["CNG station","LPG station","Petrol station","CNG + petrol"]}};
 const LANGS=[["uz","UZ"],["ru","RU"],["en","EN"]];
 // Bo'limlar: hozir faqat "fuel" ishlaydi. Yangi bo'lim qo'shish uchun shu ro'yxatga va TR ga yozing.
 const SECTIONS=[["fuel",true],["road",false],["wash",false],["service",false]];
@@ -197,9 +199,9 @@ const CITIES=[["Samarqand",39.654,66.975],["Buxoro",39.768,64.421],["Farg'ona",4
 let S=[];const SI=new Map();
 const LS={get(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pickLang=c=>{c=String(c||"").slice(0,2).toLowerCase();return c==="ru"||c==="en"||c==="uz"?c:(c==="kk"||c==="ky"||c==="tg"||c==="be"||c==="uk")?"ru":null};
-const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","metan"),sort:LS.get("bk_sort","near"),
+const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,sort:LS.get("bk_sort","near"),
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
-if(!FUELS.includes(st.fuel))st.fuel="metan";
+if(st.fuel!=="all"&&!FUELS.includes(st.fuel))st.fuel="all";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
 let db=null,cloud=null,map=null,layer=null,meMarker=null;const MK=new Map();
 const $=s=>document.querySelector(s);
@@ -209,10 +211,17 @@ const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clea
 const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4)),a=T_().ago;return m<1?a[0]:m<60?a[1](m):m<1440?a[2](Math.floor(m/60)):a[3](Math.floor(m/1440))};
 const money=p=>Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
-const sname=s=>s.n||s.b||T_().station;
-const sfuels=s=>s.f.length?s.f:FUELS;
+const kind=s=>{const k=T_().kinds,m=s.f.includes("metan"),p=s.f.includes("propan");return m&&!p&&s.f.length===1?k[0]:p&&!m&&s.f.length===1?k[1]:m&&!p?k[3]:s.f.length&&!m&&!p?k[2]:T_().station};
+const sname=s=>s.n||s.b||kind(s);
+// Xaritadagi qisqa nom
+const label=s=>{const x=s.n||s.b||(s.f.includes("metan")?fuelName("metan"):s.f.includes("propan")?fuelName("propan"):T_().short);return x.length>22?x.slice(0,21)+"…":x};
+// Ma'lum turlar oldinda, lekin haydovchi boshqasini ham yoza oladi (OpenStreetMap to'liq emas).
+const sfuels=s=>[...s.f,...FUELS.filter(f=>!s.f.includes(f))];
+// Haydovchilar yozgan turlar: "Bor" xabari yoki narx
+function told(){const m=new Map(),add=(a,f)=>{if(!m.has(a))m.set(a,new Set());m.get(a).add(f)};for(const r of st.reports)if(r.s==="bor")add(r.sid,r.fuel);for(const p of st.prices)add(p.sid,p.fuel);return m}
 const haptic=k=>{try{window.Telegram.WebApp.HapticFeedback.notificationOccurred(k)}catch(e){}};
-const COL={go:"#18b863",wait:"#f2a020",no:"#ec4646",old:"#7c8794",none:"#7c8794"};
+const COL={go:"#18b863",wait:"#f2a020",no:"#ec4646",old:"#7c8794",none:"#7c8794"},KIND={metan:"#0891b2",propan:"#8b5cf6"};
+const dot=(s,x)=>x.k!=="none"?COL[x.k]:st.fuel!=="all"?(KIND[st.fuel]||COL.none):s.f.includes("metan")?KIND.metan:s.f.includes("propan")?KIND.propan:COL.none;
 
 function trust(){const by=new Map(st.reports.map(r=>[r.id,r])),t={};for(const c of st.confirms){const r=by.get(c.rid);if(!r||c.uid===r.uid)continue;t[r.uid]=(t[r.uid]||0)+(c.ok?0.5:-1)}return u=>Math.max(0.2,Math.min(3,1+(t[u]||0)))}
 function status(sid,fuel,T){const now=Date.now();let yes=0,no=0,last=null;const q=[0,0,0];
@@ -233,48 +242,66 @@ document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
 $("#lang").innerHTML=LANGS.map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===st.lang}">${n}</button>`).join("");
 $("#tabs").innerHTML=SECTIONS.map(([k,on])=>`<button class="tab" data-tab="${k}"${on?' aria-current="page"':""}>${t.sec[k]}${on?"":"<small>"+t.soon+"</small>"}</button>`).join("");
 const dv=$("#dist").value;$("#dist").innerHTML=`<option value="">${t.region}</option><optgroup label="${t.tashkent}">`+DIST.map(([d])=>`<option>${esc(d)}</option>`).join("")+`</optgroup><optgroup label="${t.cities}">`+CITIES.map(([d])=>`<option>${esc(d)}</option>`).join("")+"</optgroup>";$("#dist").value=dv;
-$("#legend").innerHTML=`<span><i class="go"></i>${t.st.go}</span><span><i class="wait"></i>${t.st.wait}</span><span><i class="no"></i>${t.st.no}</span><span><i class="old"></i>${t.legendOld}</span>`;
 $("#mode").textContent=st.db?t.modeDb:t.modeLocal}
 
+function legend(){const t=T_(),i=(c,n)=>`<span><i style="background:${c}"></i>${n}</span>`,f=st.fuel;
+$("#legend").innerHTML=i(COL.go,t.st.go)+i(COL.wait,t.st.wait)+i(COL.no,t.st.no)+(f==="all"?i(KIND.metan,fuelName("metan"))+i(KIND.propan,fuelName("propan"))+i(COL.none,t.petrol):i(KIND[f]||COL.none,t.legendOld))}
 function viewCenter(){if(map){const c=map.getCenter();return[c.lat,c.lng]}return st.pos||CENTER}
 function inView(s){if(!map)return true;return map.getBounds().contains([s.la,s.lo])}
 function render(){
 const t=T_(),T=trust();
-$("#fuels").innerHTML=FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}">${fuelName(f)}<small>${t.cur}/${unit(f)}</small></button>`).join("");
-$("#sort").textContent=(st.sort==="cheap"?"↓ ":"⇅ ")+(st.sort==="cheap"?t.sortCheap:t.sortNear);$("#sort").setAttribute("aria-pressed",st.sort==="cheap");
+legend();
+$("#fuels").innerHTML=`<button class="chip" data-f="all" aria-pressed="${st.fuel==="all"}">${t.all}<small>${t.allSub}</small></button>`+FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}">${fuelName(f)}<small>${t.cur}/${unit(f)}</small></button>`).join("");
+$("#sort").textContent=(st.sort==="cheap"?"↓ ":"⇅ ")+(st.sort==="cheap"?t.sortCheap:t.sortNear);$("#sort").setAttribute("aria-pressed",st.sort==="cheap");$("#sort").disabled=st.fuel==="all";
 $("#pts").textContent="★ "+t.pts+": "+myPoints();
 if(st.load!=="ok"){$("#count").textContent="";$("#list").innerHTML=st.load==="loading"?`<li class="msg">${t.loading}</li>`:`<li class="msg">${window.claude&&window.claude.use?t.previewNote:t.loadFail}<br><button class="btn" data-retry>${t.retry}</button></li>`;return}
 const c=viewCenter(),ref=st.pos||c;
-const all=S.filter(s=>s.f.length===0||s.f.includes(st.fuel));
-// Xaritadagi nuqtalar rangini yangilash
+const A=st.fuel==="all",by=told(),has=s=>A||s.f.includes(st.fuel)||!!(by.get(s.id)&&by.get(s.id).has(st.fuel));
+const all=S.filter(has);
+// "Hammasi"da eng yangi xabar qaysi yoqilg'iga tegishli bo'lsa, o'sha ko'rsatiladi
+const stat=s=>{if(!A)return{...status(s.id,st.fuel,T),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f,T);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
+const act=new Set(st.reports.map(r=>r.sid));
 if(layer){const show=new Set(all.map(s=>s.id));for(const s of S){const m=MK.get(s.id);if(!show.has(s.id)){if(layer.hasLayer(m))layer.removeLayer(m);continue}
-const x=status(s.id,st.fuel,T);m.setStyle({fillColor:COL[x.k],radius:x.k==="none"?7:9});if(!layer.hasLayer(m))layer.addLayer(m)}}
-let V=all.filter(inView).map(s=>({s,x:status(s.id,st.fuel,T),p:price(s.id,st.fuel),d:km(ref[0],ref[1],s.la,s.lo)}));
+const x=stat(s);m.setStyle({fillColor:dot(s,x),radius:x.k==="none"?7:9});if(!layer.hasLayer(m))layer.addLayer(m)}}
+const prices=s=>(A?FUELS:[st.fuel]).map(f=>price(s.id,f)).filter(Boolean);
+let V=all.filter(inView).map(s=>{const ps=prices(s);return{s,x:stat(s),ps,p:ps[0]||null,d:km(ref[0],ref[1],s.la,s.lo)}});
+labels(V);
 const rank={go:0,wait:1,old:2,none:3,no:4};
-V.sort((a,b)=>{if(st.sort==="cheap"){const pa=a.p?a.p.p:1e9,pb=b.p?b.p.p:1e9;if(pa!==pb)return pa-pb}return a.d-b.d||rank[a.x.k]-rank[b.x.k]});
+V.sort((a,b)=>{if(st.sort==="cheap"&&!A){const pa=a.p?a.p.p:1e9,pb=b.p?b.p.p:1e9;if(pa!==pb)return pa-pb}return a.d-b.d||rank[a.x.k]-rank[b.x.k]});
 const total=V.length;V=V.slice(0,60);
-$("#count").textContent=t.inView(total);
-$("#list").innerHTML=V.map(({s,x,p,d})=>`<li class="st" tabindex="0" data-s="${s.id}"><span class="b ${x.k}"></span><span class="nm">${esc(sname(s))}</span><span class="stt t${x.k}">${t.st[x.k]}</span><span></span><span class="pr">${priceHTML(p)}</span><span class="dist">${d.toFixed(1)} km</span><span class="meta">${esc([s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "))}${s.a||s.c||(s.n&&s.b&&s.b!==s.n)?" · ":""}${x.at?ago(x.at):t.nobody}${x.qi!=null?" · "+t.q[x.qi]:""}${p?" · "+t.price.toLowerCase()+" "+ago(p.at):""}${s.f.length?"":" · "+t.unknownFuel}</span></li>`).join("")+(total>60?`<li class="msg">${t.more}</li>`:"");
-for(const {s,x} of V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.k}
+$("#count").textContent=t.inView(total);const unk=A?0:S.filter(s=>!s.f.length&&!has(s)&&inView(s)).length;
+$("#list").innerHTML=V.map(({s,x,p,ps,d})=>`<li class="st" tabindex="0" data-s="${s.id}"><span class="b" style="background:${dot(s,x)}"></span><span class="nm">${esc(sname(s))}</span><span class="stt t${x.k}">${t.st[x.k]}</span><span></span><span class="pr">${ps.length>1||A&&p?ps.map(z=>`<small>${fuelName(z.fuel)}</small> ${priceHTML(z)}`).join(" · "):priceHTML(p)}</span><span class="dist">${d.toFixed(1)} km</span><span class="meta">${esc([s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "))}${s.a||s.c||(s.n&&s.b&&s.b!==s.n)?" · ":""}${A&&s.f.length?s.f.map(fuelName).join(", ")+" · ":""}${x.at?(A?fuelName(x.f)+" ":"")+ago(x.at):t.nobody}${x.qi!=null?" · "+t.q[x.qi]:""}${p?" · "+t.price.toLowerCase()+" "+ago(p.at):""}${s.f.length?"":" · "+t.unknownFuel}</span></li>`).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${t.nothing}</li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
+for(const {s,x} of A?[]:V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.k}
 if(st.sel)sheet(st.sel,true);
 }
+// Nomlar xaritada: bir-birini yopmaydiganlari chiqadi, yaqinlashtirgan sari ko'payadi.
+const TT=[];let ctx=null;
+function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();
+ctx=ctx||document.createElement("canvas").getContext("2d");ctx.font="700 10.5px Manrope,system-ui,sans-serif";
+const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),box=P.map(o=>[o.c.x-7,o.c.y-7,o.c.x+7,o.c.y+7,o.s.id]);box.push([0,0,52,84,null]);
+const w8=o=>(o.x.k!=="none"?0:2)+(o.s.n||o.s.b?0:1);P.sort((a,b)=>w8(a)-w8(b));
+for(const o of P){if(TT.length>=150)break;const txt=label(o.s),w=ctx.measureText(txt).width+2,{x,y}=o.c;
+for(const [dir,bx] of[["bottom",[x-w/2,y+8,x+w/2,y+20]],["top",[x-w/2,y-20,x+w/2,y-8]],["right",[x+9,y-6,x+9+w,y+6]],["left",[x-9-w,y-6,x-9,y+6]]]){
+if(bx[0]<2||bx[1]<2||bx[2]>size.x-2||bx[3]>size.y-2||box.some(z=>z[4]!==o.s.id&&bx[0]<z[2]&&bx[2]>z[0]&&bx[1]<z[3]&&bx[3]>z[1]))continue;
+box.push([...bx,null]);TT.push(window.L.tooltip({permanent:true,direction:dir,offset:dir==="bottom"?[0,8]:dir==="top"?[0,-8]:dir==="right"?[9,0]:[-9,0],className:"lb",opacity:1}).setLatLng([o.s.la,o.s.lo]).setContent(esc(txt)).addTo(map));break}}}
 
+function lastFuel(s){let b=null;for(const r of st.reports)if(r.sid===s.id&&(!b||r.at>b.at))b=r;return b?b.fuel:s.f[0]||"ai92"}
 function sheet(id,keep){
 const s=SI.get(id);if(!s)return;st.sel=id;const t=T_(),T=trust();
-if(!sfuels(s).includes(st.fuel)){st.fuel=sfuels(s)[0];LS.set("bk_fuel",st.fuel)}
-const x=status(id,st.fuel,T),p=price(id,st.fuel),key=id+"|"+st.fuel;
-const rs=st.reports.filter(r=>r.sid===id&&r.fuel===st.fuel).sort((a,b)=>b.at-a.at).slice(0,5);
+if(!keep||!st.sf)st.sf=st.fuel!=="all"?st.fuel:lastFuel(s);
+const x=status(id,st.sf,T),p=price(id,st.sf),key=id+"|"+st.sf;
+const rs=st.reports.filter(r=>r.sid===id&&r.fuel===st.sf).sort((a,b)=>b.at-a.at).slice(0,5);
 const cf=rid=>st.confirms.filter(c=>c.rid===rid);
 const pv=$("#pin")?$("#pin").value:"";
 const canOk=p&&p.uid!==st.uid&&!st.confirms.some(c=>c.rid===p.id&&c.uid===st.uid);
 const sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", ")||"OpenStreetMap";
 $("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(sname(s))}</div><div class="sub">${esc(sub)}${s.f.length?"":" · "+t.unknownFuel}</div></div><button class="x" data-close aria-label="${t.close}">×</button></div>
-<div class="row" style="margin-top:10px">${sfuels(s).map(f=>`<button class="chip" style="min-height:44px;padding:4px 12px" data-f="${f}" aria-pressed="${f===st.fuel}">${fuelName(f)}</button>`).join("")}</div>
-<div class="card2"><div class="lbl">${t.avail} · ${fuelName(st.fuel)}</div><div class="big t${x.k}">${t.st[x.k]}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:""):t.nobody}</div>
+<div class="row" style="margin-top:10px">${sfuels(s).map(f=>`<button class="chip" style="min-height:44px;padding:4px 12px" data-sf="${f}" aria-pressed="${f===st.sf}">${fuelName(f)}</button>`).join("")}</div>
+<div class="card2"><div class="lbl">${t.avail} · ${fuelName(st.sf)}</div><div class="big t${x.k}">${t.st[x.k]}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:""):t.nobody}</div>
 <div class="rep"><button class="go" data-r="bor" data-q="0"><span>✅</span>${t.r0} · ${t.r0s}</button><button class="go" data-r="bor" data-q="1"><span>🙂</span>${t.r1} · ${t.r1s}</button><button class="wait" data-r="bor" data-q="2"><span>⏳</span>${t.r2} · ${t.r2s}</button><button class="no" data-r="yoq"><span>⛔</span>${t.r3} · ${t.r3s}</button></div></div>
-<div class="card2"><div class="lbl">${t.price} · ${fuelName(st.fuel)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${t.confirmed(p.ok)}</div>`:""}
+<div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${t.confirmed(p.ok)}</div>`:""}
 ${canOk?`<button class="ok" data-pok="${esc(p.id)}">✓ ${t.confirmPrice}</button>`:""}
-<form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.fuel)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
+<form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.sf)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
 <div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button></div>
 <h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?t.st.go+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):t.st.no} · ${ago(r.at)}${r.geo?"":" · "+t.noGeo} · ${t.trust} ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
 <p class="note">${cloud?t.noteDb:t.note}</p>`;
@@ -291,31 +318,32 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // Umumiy bazaga faqat Telegram orqali kirgan haydovchi yozadi.
 function blocked(){if(!cloud||cloud.me)return false;toast(T_().needTg);haptic("warning");if(!cloud.init)window.open("https://t.me/bakdosh_bot","_blank","noopener");return true}
 function report(s,q){if(blocked())return;const t=T_(),sid=st.sel,s0=SI.get(sid),now=Date.now();
-if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.fuel&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
+if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.sf&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
 let geo=false;if(st.pos){geo=km(st.pos[0],st.pos[1],s0.la,s0.lo)<=0.3;if(!geo)toast(t.far)}
-haptic("success");save("reports",{id:nid("r"),sid,fuel:st.fuel,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(geo||!st.pos)toast(t.thanks)}
+haptic("success");save("reports",{id:nid("r"),sid,fuel:st.sf,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(geo||!st.pos)toast(t.thanks)}
 function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,now=Date.now(),v=Number(String(raw).replace(/[^\d]/g,""));
 if(!v||v<500||v>100000){toast(t.priceBad);haptic("error");return}
-if(st.prices.some(p=>p.uid===st.uid&&p.sid===sid&&p.fuel===st.fuel&&now-p.at<6e5)){toast(t.limit);return}
-$("#pin").value="";haptic("success");save("prices",{id:nid("p"),sid,fuel:st.fuel,p:v,at:now,uid:st.uid});toast(t.priceThanks)}
+if(st.prices.some(p=>p.uid===st.uid&&p.sid===sid&&p.fuel===st.sf&&now-p.at<6e5)){toast(t.limit);return}
+$("#pin").value="";haptic("success");save("prices",{id:nid("p"),sid,fuel:st.sf,p:v,at:now,uid:st.uid});toast(t.priceThanks)}
 const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});
-document.addEventListener("click",e=>{const t=e.target.closest("[data-lang],[data-tab],[data-f],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest("[data-lang],[data-tab],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
 if(t.dataset.lang){st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();render()}
 else if(t.dataset.tab){const z=SECTIONS.find(x=>x[0]===t.dataset.tab);if(z&&!z[1])toast(T_().sec[z[0]]+" "+T_().soonT)}
 else if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
+else if(t.dataset.sf){st.sf=t.dataset.sf;const i=$("#pin");if(i)i.value="";sheet(st.sel,true)}
 else if(t.dataset.s){sheet(t.dataset.s)}
 else if(t.hasAttribute("data-close")){closeSheet()}
 else if(t.dataset.r){report(t.dataset.r,+t.dataset.q)}
-else if(t.hasAttribute("data-sub")){if(blocked())return;const k=st.sel+"|"+st.fuel;st.subs[k]=!st.subs[k];if(cloud)cloud.watch(st.sel,st.fuel,st.subs[k]);LS.set("bk_subs",st.subs);sheet(st.sel,true)}
+else if(t.hasAttribute("data-sub")){if(blocked())return;const k=st.sel+"|"+st.sf;st.subs[k]=!st.subs[k];if(cloud)cloud.watch(st.sel,st.sf,st.subs[k]);LS.set("bk_subs",st.subs);sheet(st.sel,true)}
 else if(t.dataset.c){if(blocked())return;const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});toast(T_().thanks2)}
 else if(t.dataset.pok){if(blocked())return;const rid=t.dataset.pok;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;haptic("success");save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:true,at:Date.now()});toast(T_().thanks2)}
 else if(t.hasAttribute("data-retry")){loadStations()}
 else if(t.id==="sort"){st.sort=st.sort==="cheap"?"near":"cheap";LS.set("bk_sort",st.sort);render()}
 else if(t.id==="loc"){locate()}});
 function locate(){const bad=()=>toast(T_().noLoc),tg=window.Telegram&&window.Telegram.WebApp;
-const got=(la,lo)=>{st.pos=[la,lo];if(map){if(meMarker)meMarker.remove();meMarker=window.L.circleMarker(st.pos,{radius:9,color:"#fff",weight:3,fillColor:"#0f6bff",fillOpacity:1}).addTo(map);const near=S.filter(s=>!s.f.length||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
+const got=(la,lo)=>{st.pos=[la,lo];if(map){if(meMarker)meMarker.remove();meMarker=window.L.circleMarker(st.pos,{radius:9,color:"#fff",weight:3,fillColor:"#0f6bff",fillOpacity:1}).addTo(map);const near=S.filter(s=>st.fuel==="all"||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
 if(near.length)map.fitBounds([st.pos,...near.map(x=>[x[1].la,x[1].lo])],{padding:[30,30],maxZoom:15,animate:false});else map.setView(st.pos,14,{animate:false})}render()};
 const geo=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>got(p.coords.latitude,p.coords.longitude),bad,{timeout:8000,enableHighAccuracy:true}):bad();
 const m=tg&&tg.initData&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;if(!m)return geo();

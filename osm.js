@@ -8,8 +8,12 @@ const query=bbox=>bbox?`[out:json][timeout:60];(node["amenity"="fuel"](${bbox});
 const MIRRORS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://overpass.private.coffee/api/interpreter"];
 const yes=v=>v&&v!=="no";
 function fuelsOf(t){const f=[];const nm=[t.name,t["name:ru"],t["name:uz"],t.brand,t.operator,t.description].filter(Boolean).join(" ").toLowerCase();
- if(yes(t["fuel:cng"])||/метан|metan|агнкс|agnks|\bcng\b|компрессор/.test(nm))f.push("metan");
- if(yes(t["fuel:lpg"])||/пропан|propan|агзс|agzs|\blpg\b|газ.?заправ/.test(nm))f.push("propan");
+ const cng=t["fuel:cng"],lpg=t["fuel:lpg"],metan=/метан|metan|агнкс|агнск|agnks|\bcng\b|компрессор/.test(nm);
+ // "gaz zapravka" va "АГЗС" ko'pincha metanga ham aytiladi: nomida metan bo'lsa, propan deb hisoblanmaydi.
+ // "УзбекНефтеГаз заправка" esa kompaniya nomi, gaz turi emas.
+ const propan=/пропан|propan|\blpg\b/.test(nm)||(!metan&&!yes(cng)&&(/агзс|agzs/.test(nm)||/(^|[^а-яa-z])газ[оo]?.?заправ/.test(nm)));
+ if(yes(cng)||(cng!=="no"&&metan))f.push("metan");
+ if(yes(lpg)||(lpg!=="no"&&propan))f.push("propan");
  if(yes(t["fuel:octane_80"]))f.push("ai80");
  if(yes(t["fuel:octane_91"])||yes(t["fuel:octane_92"]))f.push("ai92");
  if(yes(t["fuel:octane_95"]))f.push("ai95");
