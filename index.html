@@ -363,8 +363,8 @@ if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=window.L.circ
 st.load="ok";render()}
 async function loadStations(){st.load="loading";render();
 try{const r=await fetch("/api/stations");if(r.ok){const j=await r.json();if(j&&j.s&&j.s.length){setStations(j.s);return}}}catch(e){}
-const c=LS.get("bk_osm",null);if(c&&c.s&&c.s.length&&Date.now()-c.at<7*864e5){setStations(c.s);return}
-try{const rows=await window.BakdoshOSM.fetchLive();if(!rows.length)throw 0;LS.set("bk_osm",{at:Date.now(),s:rows});setStations(rows)}
+const c=LS.get("bk_osm2",null);if(c&&c.s&&c.s.length&&Date.now()-c.at<7*864e5){setStations(c.s);return}
+try{const rows=await window.BakdoshOSM.fetchLive();if(!rows.length)throw 0;LS.set("bk_osm2",{at:Date.now(),s:rows});setStations(rows)}
 catch(e){if(c&&c.s&&c.s.length){setStations(c.s);return}st.load="fail";render()}}
 
 function tgInit(){const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||tgInit.done)return;tgInit.done=true;
