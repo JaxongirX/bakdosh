@@ -21,7 +21,22 @@ function convert(json){const out=[],seen=new Set();for(const e of (json&&json.el
  const addr=[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" ");const city=t["addr:city"]||"";
  out.push([id,name,+la.toFixed(6),+lo.toFixed(6),fuelsOf(t),brand,addr,city])}
  return out}
-async function fetchLive(bbox){let last;for(const u of MIRRORS){try{const ac=typeof AbortController!=="undefined"?new AbortController():null;const tm=ac&&setTimeout(()=>ac.abort(),100000);const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(query(bbox)),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac&&ac.signal});if(tm)clearTimeout(tm);if(!r.ok)throw new Error(r.status);return convert(await r.json())}catch(e){last=e}}throw last}
-const api={convert,fetchLive,query,BBOX_TASHKENT};
+// 1-manba: QLever (OpenStreetMap'ning to'liq nusxasi). Overpass zaxirada turadi.
+const KEYS=["name","name:uz","name:ru","name:en","brand","operator","description","addr:street","addr:housenumber","addr:city","fuel:cng","fuel:lpg","fuel:octane_80","fuel:octane_91","fuel:octane_92","fuel:octane_95","fuel:diesel"];
+const SPARQL=`PREFIX k: <https://www.openstreetmap.org/wiki/Key:>
+PREFIX geo: <http://www.opengis.net/ont/geosparql#>
+PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
+SELECT ?s (geof:centroid(?w) AS ?c) ?p ?o WHERE {
+ <https://www.openstreetmap.org/relation/196240> geo:hasGeometry/geo:asWKT ?a .
+ ?s k:amenity "fuel" . ?s geo:hasGeometry/geo:asWKT ?w . FILTER(geof:sfContains(?a,?w))
+ OPTIONAL { VALUES ?p { ${KEYS.map(k=>"<https://www.openstreetmap.org/wiki/Key:"+k+">").join(" ")} } ?s ?p ?o }
+}`;
+function fromSparql(j){const by=new Map();for(const b of j.results.bindings){const u=/\/(node|way|relation)\/(\d+)$/.exec(b.s.value),c=/POINT\s*\(([-\d.]+) ([-\d.]+)\)/i.exec(b.c&&b.c.value||"");if(!u||!c)continue;
+ let e=by.get(b.s.value);if(!e)by.set(b.s.value,e={type:u[1],id:u[2],lat:+c[2],lon:+c[1],tags:{}});if(b.p&&b.o)e.tags[b.p.value.split("Key:")[1]]=b.o.value}
+ return convert({elements:[...by.values()]})}
+async function fetchQlever(){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);try{const r=await fetch("https://qlever.dev/api/osm-planet",{method:"POST",body:new URLSearchParams({query:SPARQL}),headers:{Accept:"application/sparql-results+json"},signal:ac.signal});
+ if(!r.ok)throw new Error("QLever "+r.status);const rows=fromSparql(await r.json());if(rows.length<500)throw new Error("QLever: "+rows.length);return rows}finally{clearTimeout(tm)}}
+async function fetchLive(bbox){let last;if(!bbox)try{return await fetchQlever()}catch(e){last=e}for(const u of MIRRORS){try{const ac=typeof AbortController!=="undefined"?new AbortController():null;const tm=ac&&setTimeout(()=>ac.abort(),40000);const r=await fetch(u,{method:"POST",body:"data="+encodeURIComponent(query(bbox)),headers:{"Content-Type":"application/x-www-form-urlencoded"},signal:ac&&ac.signal});if(tm)clearTimeout(tm);if(!r.ok)throw new Error(r.status);return convert(await r.json())}catch(e){last=e}}throw last}
+const api={fetchQlever,fromSparql,convert,fetchLive,query,BBOX_TASHKENT};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.BakdoshOSM=api;
-})(this);
+})(globalThis);
