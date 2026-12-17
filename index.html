@@ -60,7 +60,7 @@ li.st{background:var(--card);border:1.5px solid var(--rim);border-radius:18px;pa
 li.st:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sheet{z-index:1000;position:fixed;inset:auto 0 0 0;max-height:90vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0006;transform:translateY(105%);transition:transform .2s}
 #sheet.on{transform:none}
-@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
+#sheet:not(.on){box-shadow:none!important}@media(prefers-reduced-motion:reduce){#sheet{transition:none}}
 .sw{max-width:720px;margin:auto}
 .sh{display:flex;justify-content:space-between;gap:12px;align-items:start}
 .x{border:0;background:var(--soft);border-radius:50%;font-size:24px;width:44px;height:44px;cursor:pointer;flex:none}
@@ -436,7 +436,7 @@ window.addEventListener("load",tgInit);
 // cabinet.js uchun ko'prik
 const statsData=()=>FUELS.map(f=>{const a=S.map(s=>price(s.id,f)).filter(Boolean).sort((x,y)=>(y.v==="ok")-(x.v==="ok")||x.p-y.p),k=a.map(p=>p.p).sort((x,y)=>x-y);return a.length?{f,n:a.length,med:k[Math.floor((k.length-1)/2)],lo:k[0],hi:k[k.length-1],best:a.slice(0,3)}:null}).filter(Boolean);
 const at0=()=>st.pos||viewCenter();
-const BK=window.BK={pick,dark,here:()=>!!st.pos,
+const BK=window.BK={raw:{all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
  near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
 staticText();theme();initMap();render();loadStations();setInterval(render,60000);
 function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
@@ -461,6 +461,7 @@ else window.addEventListener("load",()=>connect().catch(()=>{$("#mode").textCont
 }
 </script>
 <script src="cars.js"></script>
+<script src="route.js"></script>
 <script src="cabinet.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 </body>
