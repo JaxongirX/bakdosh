@@ -302,7 +302,7 @@ $("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(sna
 <div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${t.confirmed(p.ok)}</div>`:""}
 ${canOk?`<button class="ok" data-pok="${esc(p.id)}">✓ ${t.confirmPrice}</button>`:""}
 <form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.sf)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
-<div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button></div>
+<div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button>${window.BK&&window.BK.favBtn?window.BK.favBtn(id):""}</div>
 <h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?t.st.go+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):t.st.no} · ${ago(r.at)}${r.geo?"":" · "+t.noGeo} · ${t.trust} ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
 <p class="note">${cloud?t.noteDb:t.note}</p>`;
 $("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
@@ -310,7 +310,7 @@ try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.Bac
 }
 function closeSheet(){st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
 function save(kind,obj){
-if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{toast(e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
+if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{if(e&&e.code==="reg"&&BK.needReg)BK.needReg();toast(e&&(e.code==="reg"||e.code==="blocked")?e.message:e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
 st[kind].push(obj);const cut=Date.now()-864e5,pcut=Date.now()-14*864e5;
 st.reports=st.reports.filter(r=>r.at>cut);st.confirms=st.confirms.filter(c=>c.at>pcut);st.prices=st.prices.filter(p=>p.at>pcut);
 LS.set("bk_reports",st.reports);LS.set("bk_confirms",st.confirms);LS.set("bk_prices",st.prices);render()}
@@ -329,7 +329,7 @@ const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});
 document.addEventListener("click",e=>{const t=e.target.closest("[data-lang],[data-tab],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
-if(t.dataset.lang){st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();render()}
+if(t.dataset.lang){st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();render();if(BK.onLang)BK.onLang()}
 else if(t.dataset.tab){const z=SECTIONS.find(x=>x[0]===t.dataset.tab);if(z&&!z[1])toast(T_().sec[z[0]]+" "+T_().soonT)}
 else if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
 else if(t.dataset.sf){st.sf=t.dataset.sf;const i=$("#pin");if(i)i.value="";sheet(st.sel,true)}
@@ -370,8 +370,10 @@ catch(e){if(c&&c.s&&c.s.length){setStations(c.s);return}st.load="fail";render()}
 function tgInit(){const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||tgInit.done)return;tgInit.done=true;
 try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.dataset.theme=tg.colorScheme;if(tg.BackButton)tg.BackButton.onClick(closeSheet);
 const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS.set("bk_uid",st.uid)}
-if(u&&!LS.get("bk_lang",null)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render()}}}catch(e){}}
+if(u&&!LS.get("bk_lang",null)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
 window.addEventListener("load",tgInit);
+// cabinet.js uchun ko'prik
+const BK=window.BK={st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
 staticText();initMap();render();loadStations();setInterval(render,60000);
 function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
@@ -380,7 +382,7 @@ d.collection("confirms").where("at",">",psince).onSnapshot(s=>{st.confirms=s.doc
 // ---- Umumiy baza: /api/data (Vercel + Postgres) ----
 async function connect(){
 const call=async(body)=>{const r=await fetch("/api/data",body&&{method:"POST",headers:{"Content-Type":"application/json","X-Init-Data":cloud.init},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(r.status),{code:j.code});return j};
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||r.status),{code:j.code});return j};
 const K=["reports","prices","confirms"],mine=[];
 const apply=j=>{const cut=Date.now()-6e4;for(const k of K){const have=new Set(j[k].map(x=>x.id));st[k]=j[k].concat(mine.filter(m=>m.kind===k&&m.seen>cut&&!have.has(m.doc.id)).map(m=>m.doc))}render()};
 const first=await call();
@@ -394,6 +396,7 @@ if(window.claude&&window.claude.use){window.claude.use("db").then(async d=>{if(!
 else window.addEventListener("load",()=>connect().catch(()=>{$("#mode").textContent=T_().noDb}));
 }
 </script>
+<script src="cabinet.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 </body>
 </html>

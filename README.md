@@ -18,5 +18,9 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `osm.js`: OpenStreetMap'dan shoxobchalar (© OpenStreetMap contributors, ODbL)
 - `setup.html`, `api/setup.js`: sozlash
 - `api/stations.js`, `api/data.js`: shoxobchalar, xabarlar, narxlar
+- `cabinet.js`, `api/me.js`: ro'yxatdan o'tish, profil, mashinalar, xizmatlar
+- `admin.html`, `api/admin.js`: admin panel (`/admin.html`, parol: `SETUP_KEY`; Telegramda botga `/admin`)
+- `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
+- `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar

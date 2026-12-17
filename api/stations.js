@@ -5,7 +5,7 @@ import "../osm.js";
 export default handler(async (req, res) => {
   let s = [];
   try {
-    s = (await q("SELECT * FROM stations")).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city]);
+    s = (await q("SELECT * FROM stations WHERE NOT hidden")).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city]);
   } catch (e) { if (e.code !== "NO_DB" && e.code !== "42P01") console.error(e); }
   if (s.length) {
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
