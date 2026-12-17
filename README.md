@@ -28,7 +28,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `trust.js` (sayt, server va bot): yozilgan narx va holatga qachon ishonish qoidalari (300 m ichida yozilgan, tasdiqlar, "noto'g'ri" ovozlari)
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
-- `vendor/`: xarita kutubxonasi (Leaflet 1.9.4), tashqi saytdan olinmaydi
+- `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot

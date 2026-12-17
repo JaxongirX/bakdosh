@@ -19,6 +19,7 @@ const M={
 "Ismingizni yozing":["Напишите ваше имя","Enter your name"],
 "Joy to'ldi: eski yozuvlarni o'chiring":["Место закончилось: удалите старые записи","Storage is full: delete old entries"],
 "Joyni xaritada belgilang":["Отметьте место на карте","Mark the spot on the map"],
+"Kirish bekor qilindi yoki vaqti o'tdi. Qaytadan urining.":["Вход отменён или время вышло. Попробуйте ещё раз.","Login was cancelled or timed out. Try again."],
 "Ko'pi bilan 5 ta mashina saqlanadi":["Можно сохранить не больше 5 машин","You can save up to 5 cars"],
 "Login 3–30 belgi bo'lsin: lotin harflari, raqam yoki _":["Логин: 3–30 символов, латинские буквы, цифры или _","Username: 3–30 characters, Latin letters, digits or _"],
 "Login yoki parol noto'g'ri":["Неверный логин или пароль","Wrong username or password"],
