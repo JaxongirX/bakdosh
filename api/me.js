@@ -1,5 +1,5 @@
 import * as c from "../lib/core.js";
-import { profile, act, features, person } from "../lib/account.js";
+import { profile, carPics, act, features, person } from "../lib/account.js";
 import { must, join, enter, leave, change, recover, tgNew, tgCheck } from "../lib/login.js";
 
 // GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, Telegram imzosi yoki sayt sessiyasi bilan.
@@ -19,6 +19,7 @@ export default c.handler(async (req, res) => {
   if (b.do === "tg.check") { const u = await tgCheck(req, res, b.key); return send(u ? await profile(u) : { wait: true }); }
   if (b.do === "logout") { await leave(req, res); return send({ ok: true }); }
   const uid = await must(req);
+  if (b.do === "pics") return send({ list: await carPics(uid, b.id) });
   if (b.do === "get") return send(await profile(uid));
   if (b.do === "pass") { const code = await change(res, uid, b); return send({ ...(await profile(uid)), code }); }
   const signed = c.checkInitData(req.headers["x-init-data"], process.env.BOT_TOKEN) === uid; // saytdan kirgan Telegram foydalanuvchisida imzo bo'lmaydi
