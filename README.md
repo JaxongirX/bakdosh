@@ -20,3 +20,8 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `api/stations.js`, `api/data.js`: shoxobchalar, xabarlar, narxlar
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar
+
+## Profil
+Saytdagi 👤 tugmasi: mashina (rusumi, raqami, texpasport, probeg), sug'urta / texnik ko'rik / gaz ballon muddatlari, moy almashtirish hisobi, servis daftari va jarimalar ro'yxati.
+Telegram orqali kirganda profil `profiles` jadvalida saqlanadi va faqat egasiga ko'rinadi, aks holda shu telefonda qoladi. Jadval birinchi so'rovda o'zi yaratiladi.
+Jarimalar avtomatik olinmaydi: davlat bazasiga ochiq API yo'q. Tekshirish havolasi `index.html` dagi `FINES_URL`.

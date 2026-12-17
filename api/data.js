@@ -16,6 +16,10 @@ export default c.handler(async (req, res) => {
     const subs = await c.q("SELECT sid,fuel FROM subs WHERE uid=$1", [uid]);
     return res.status(200).json({ uid: c.alias(uid), points: await c.points(uid), subs: subs.map(s => s.sid + "|" + s.fuel) });
   }
+  if (b.kind === "profile") {
+    const data = b.data === undefined ? await c.getProfile(uid) : await c.saveProfile(uid, b.data);
+    return res.status(200).json({ data });
+  }
   if (b.kind === "watch") {
     if (!Object.hasOwn(c.FUELS, b.fuel)) throw new c.Bad("Noto'g'ri ma'lumot");
     const s = await c.station(b.sid);
