@@ -25,6 +25,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `cars.js`: mashina markalari va modellari ro'yxati
 - `lib/push.js`, `sw.js`: saytdagi va telefondagi bildirishnomalar (Web Push, kalit bazada o'zi yaratiladi)
 - `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
+- `i18n.js`: server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
