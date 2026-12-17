@@ -47,7 +47,7 @@ const N={"Yil":["Год","Year"],"Dvigatel hajmi":["Объём двигател�
 const P={"Toshkent":["Ташкент","Tashkent"],"Toshkent viloyati":["Ташкентская область","Tashkent Region"],"Andijon":["Андижан","Andijan"],"Buxoro":["Бухара","Bukhara"],"Farg'ona":["Фергана","Fergana"],"Jizzax":["Джизак","Jizzakh"],"Namangan":["Наманган","Namangan"],"Navoiy":["Навои","Navoi"],"Qashqadaryo":["Кашкадарья","Kashkadarya"],"Qoraqalpog'iston":["Каракалпакстан","Karakalpakstan"],"Samarqand":["Самарканд","Samarkand"],"Sirdaryo":["Сырдарья","Syrdarya"],"Surxondaryo":["Сурхандарья","Surkhandarya"],"Xorazm":["Хорезм","Khorezm"],
 "Chilonzor":["Чиланзар","Chilanzar"],"Yunusobod":["Юнусабад","Yunusabad"],"Mirzo Ulug'bek":["Мирзо-Улугбек","Mirzo Ulugbek"],"Yakkasaroy":["Яккасарай","Yakkasaray"],"Sergeli":["Сергели","Sergeli"],"Shayxontohur":["Шайхантахур","Shaykhantakhur"],"Olmazor":["Алмазар","Almazar"],"Yashnobod":["Яшнабад","Yashnabad"],"Mirobod":["Мирабад","Mirabad"],"Uchtepa":["Учтепа","Uchtepa"],"Bektemir":["Бектемир","Bektemir"],"Yangihayot":["Янгихаёт","Yangikhayot"],"Qarshi":["Карши","Karshi"],"Guliston":["Гулистан","Gulistan"],"Termiz":["Термез","Termez"],"Urganch":["Ургенч","Urgench"],"Nukus":["Нукус","Nukus"]};
 const i=l=>l==="ru"?0:l==="en"?1:-1;
-window.BKI={place:(s,l)=>i(l)<0||!P[s]?s:P[s][i(l)],
+globalThis.BKI={place:(s,l)=>i(l)<0||!P[s]?s:P[s][i(l)],
  err(s,l){const k=i(l);if(k<0||!s)return s;if(M[s])return M[s][k];
   let m=/^(.+): ([\d.]+) dan ([\d.]+) gacha bo'lsin$/.exec(s);if(m&&N[m[1]])return N[m[1]][k]+(k?`: from ${m[2]} to ${m[3]}`:`: от ${m[2]} до ${m[3]}`);
   m=/^(.+) noto'g'ri$/.exec(s);if(m&&N[m[1]])return N[m[1]][k]+(k?" is invalid":": неверно");

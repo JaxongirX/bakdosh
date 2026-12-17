@@ -196,7 +196,7 @@ const CITIES=[["Samarqand",39.654,66.975],["Buxoro",39.768,64.421],["Farg'ona",4
 let S=[];const SI=new Map();
 const LS={get(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pickLang=c=>{c=String(c||"").slice(0,2).toLowerCase();return c==="ru"||c==="en"||c==="uz"?c:(c==="kk"||c==="ky"||c==="tg"||c==="be"||c==="uk")?"ru":null};
-const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_sort","near"),
+const st={lang:LS.get("bk_lang",null)||pickLang(new URLSearchParams(location.search).get("l"))||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_sort","near"),
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
 if(st.fuel!=="all"&&!FUELS.includes(st.fuel))st.fuel="all";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
@@ -390,7 +390,7 @@ catch(e){if(c&&c.s&&c.s.length){setStations(c.s);return}st.load="fail";render()}
 function tgInit(){const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||tgInit.done)return;tgInit.done=true;
 try{tg.ready();tg.expand();if(tg.colorScheme)document.documentElement.dataset.theme=tg.colorScheme;if(tg.BackButton)tg.BackButton.onClick(closeSheet);
 const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS.set("bk_uid",st.uid)}
-if(u&&!LS.get("bk_lang",null)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
+if(u&&!LS.get("bk_lang",null)&&!/[?&]l=/.test(location.search)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
 window.addEventListener("load",tgInit);
 // cabinet.js uchun ko'prik
 const statsData=()=>FUELS.map(f=>{const by=new Map();for(const p of st.prices)if(p.fuel===f&&(!by.has(p.sid)||by.get(p.sid).at<p.at))by.set(p.sid,p);const a=[...by.values()].filter(p=>SI.has(p.sid)).sort((x,y)=>x.p-y.p);return a.length?{f,n:a.length,med:a[Math.floor((a.length-1)/2)].p,lo:a[0].p,hi:a[a.length-1].p,best:a.slice(0,3)}:null}).filter(Boolean);
@@ -408,7 +408,7 @@ const K=["reports","prices","confirms"],mine=[];
 const apply=j=>{const cut=Date.now()-6e4;for(const k of K){const have=new Set(j[k].map(x=>x.id));st[k]=j[k].concat(mine.filter(m=>m.kind===k&&m.seen>cut&&!have.has(m.doc.id)).map(m=>m.doc))}render()};
 const first=await call();
 cloud={init:(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData)||"",me:false,points:0,
- async watch(sid,fuel,on){try{await call({kind:"watch",sid,fuel,on});if(on){toast(T_().alertSet);if(BK.push)BK.push();try{window.Telegram.WebApp.requestWriteAccess()}catch(e){}}}catch(e){st.subs[sid+"|"+fuel]=!on;LS.set("bk_subs",st.subs);toast(T_().saveErr);render()}}};
+ async watch(sid,fuel,on){try{await call({kind:"watch",sid,fuel,on,lang:st.lang});if(on){toast(T_().alertSet);if(BK.push)BK.push();try{window.Telegram.WebApp.requestWriteAccess()}catch(e){}}}catch(e){st.subs[sid+"|"+fuel]=!on;LS.set("bk_subs",st.subs);toast(T_().saveErr);render()}}};
 db={doc:p=>({set:async o=>{const kind=p.split("/")[0],j=await call({kind,...o,pos:st.pos});mine.push({kind,doc:j.doc,seen:Date.now()});if(!st[kind].some(x=>x.id===j.doc.id))st[kind].push(j.doc);cloud.points=j.points;render()}})};
 st.db=true;staticText();apply(first);
 cloud.hello=async()=>{cloud.me=false;if(cloud.init||BK.web&&BK.web())try{const m=await call({kind:"me"});cloud.me=true;cloud.points=m.points;st.uid=m.uid;st.subs=Object.fromEntries(m.subs.map(k=>[k,true]))}catch(e){}render()};BK.hello=()=>cloud.hello();await cloud.hello();

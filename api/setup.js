@@ -23,7 +23,7 @@ export default c.handler(async (req, res) => {
     if (!me.ok) throw new c.Bad("Bot tokeni noto'g'ri");
     const h = await tg("setWebhook", { url: origin + "/api/telegram", secret_token: c.hookSecret(), allowed_updates: ["message", "callback_query"] });
     if (!h.ok) throw new c.Bad("Telegram: " + h.description);
-    await tg("setMyCommands", { commands: [{ command: "start", description: "Boshlash" }] });
+    // Buyruqlarni bot birinchi /start da uch tilda o'zi o'rnatadi (lib/bot.js)
     await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Xarita", web_app: { url: origin } } });
     return res.status(200).json({ bot: me.result.username });
   }

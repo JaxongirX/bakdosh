@@ -1,5 +1,5 @@
 import * as c from "../lib/core.js";
-import { notify } from "../lib/bot.js";
+import { notify, saveLang } from "../lib/bot.js";
 import { must } from "../lib/login.js";
 
 export default c.handler(async (req, res) => {
@@ -19,6 +19,7 @@ export default c.handler(async (req, res) => {
   if (b.kind === "watch") {
     if (!Object.hasOwn(c.FUELS, b.fuel)) throw new c.Bad("Noto'g'ri ma'lumot");
     const s = await c.station(b.sid);
+    if (b.on) await saveLang(uid, b.lang);
     if (b.on) await c.q("INSERT INTO subs VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [s.id, b.fuel, uid]);
     else await c.q("DELETE FROM subs WHERE sid=$1 AND fuel=$2 AND uid=$3", [s.id, b.fuel, uid]);
     return res.status(200).json({ on: !!b.on });
