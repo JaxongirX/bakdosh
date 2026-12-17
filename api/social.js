@@ -1,7 +1,8 @@
 import * as c from "../lib/core.js";
 import { news, social } from "../lib/social.js";
+import { must } from "../lib/login.js";
 
-// GET: yangiliklar (hammaga ochiq). POST: chat va support, faqat Telegram imzosi bilan.
+// GET: yangiliklar (hammaga ochiq). POST: chat va support, faqat kirgan foydalanuvchiga.
 export default c.handler(async (req, res) => {
   if (req.method === "GET") {
     const list = await news();
@@ -10,7 +11,6 @@ export default c.handler(async (req, res) => {
   }
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
-  const uid = c.checkInitData(req.headers["x-init-data"], process.env.BOT_TOKEN);
-  if (!uid) throw new c.Bad("Telegram orqali kiring", "auth", 401);
+  const uid = await must(req);
   res.status(200).json(await social(uid, req.body || {}, "https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers.host)));
 });

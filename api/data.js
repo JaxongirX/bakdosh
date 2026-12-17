@@ -1,5 +1,6 @@
 import * as c from "../lib/core.js";
 import { notify } from "../lib/bot.js";
+import { must } from "../lib/login.js";
 
 export default c.handler(async (req, res) => {
   if (req.method === "GET") {
@@ -9,14 +10,14 @@ export default c.handler(async (req, res) => {
   }
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
-  const uid = c.checkInitData(req.headers["x-init-data"], process.env.BOT_TOKEN);
-  if (!uid) throw new c.Bad("Telegram orqali kiring", "auth", 401);
+  const uid = await must(req);
   const b = req.body || {};
   if (b.kind === "me") {
     const subs = await c.q("SELECT sid,fuel FROM subs WHERE uid=$1", [uid]);
     return res.status(200).json({ uid: c.alias(uid), points: await c.points(uid), subs: subs.map(s => s.sid + "|" + s.fuel) });
   }
   if (b.kind === "watch") {
+    if (uid >= c.WEB) throw new c.Bad("Xabar olish uchun Telegram orqali kiring", "tg");
     if (!Object.hasOwn(c.FUELS, b.fuel)) throw new c.Bad("Noto'g'ri ma'lumot");
     const s = await c.station(b.sid);
     if (b.on) await c.q("INSERT INTO subs VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [s.id, b.fuel, uid]);

@@ -1,7 +1,8 @@
 import * as c from "../lib/core.js";
-import { profile, act, features } from "../lib/account.js";
+import { profile, act, features, person } from "../lib/account.js";
+import { must, join, enter, leave, change } from "../lib/login.js";
 
-// GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, faqat Telegram imzosi bilan.
+// GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, Telegram imzosi yoki sayt sessiyasi bilan.
 export default c.handler(async (req, res) => {
   if (req.method === "GET") {
     const f = await features(false);
@@ -10,8 +11,14 @@ export default c.handler(async (req, res) => {
   }
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
-  const raw = req.headers["x-init-data"], uid = c.checkInitData(raw, process.env.BOT_TOKEN);
-  if (!uid) throw new c.Bad("Telegram orqali kiring", "auth", 401);
-  const b = req.body || {};
-  res.status(200).json(b.do === "get" ? await profile(uid) : await act(uid, b, JSON.parse(new URLSearchParams(raw).get("user"))));
+  const b = req.body || {}, send = x => res.status(200).json(x);
+  if (b.do === "join") { person(b, true); return send(await join(req, res, b, uid => act(uid, { ...b, do: "register" }))); }
+  if (b.do === "login") return send(await profile(await enter(req, res, b)));
+  if (b.do === "logout") { await leave(req, res); return send({ ok: true }); }
+  const uid = await must(req);
+  if (b.do === "get") return send(await profile(uid));
+  if (b.do === "pass") { await change(res, uid, b); return send(await profile(uid)); }
+  const r = await act(uid, b, uid < c.WEB ? JSON.parse(new URLSearchParams(req.headers["x-init-data"]).get("user")) : null);
+  if (b.do === "forget" && uid >= c.WEB) await leave(req, res);
+  send(r);
 });
