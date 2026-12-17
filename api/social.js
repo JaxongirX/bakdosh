@@ -1,6 +1,6 @@
 import * as c from "../lib/core.js";
-import { news, social } from "../lib/social.js";
-import { must } from "../lib/login.js";
+import { news, newsSeen, social } from "../lib/social.js";
+import { must, who, limit, ipOf } from "../lib/login.js";
 
 // GET: yangiliklar (hammaga ochiq). POST: chat va support, faqat kirgan foydalanuvchiga.
 export default c.handler(async (req, res) => {
@@ -11,6 +11,9 @@ export default c.handler(async (req, res) => {
   }
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
+  const b = req.body || {};
+  // Ko'rishlar kirmagan odamdan ham sanaladi; bitta manzildan soatiga 120 martadan ko'pi hisobga olinmaydi
+  if (b.do === "news.seen") return res.status(200).json(await newsSeen(b, await who(req), () => limit([["v:" + ipOf(req), 120, 60]]).then(() => true, () => false)));
   const uid = await must(req);
   res.status(200).json(await social(uid, req.body || {}, "https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers.host)));
 });
