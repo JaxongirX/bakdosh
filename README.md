@@ -20,6 +20,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `api/stations.js`, `api/data.js`: shoxobchalar, xabarlar, narxlar
 - `cabinet.js`, `api/me.js`: ro'yxatdan o'tish, profil, mashinalar, xizmatlar
 - `admin.html`, `api/admin.js`: admin panel (`/admin.html`, parol: `SETUP_KEY`; Telegramda botga `/admin`)
+- `lib/social.js`, `api/social.js`: yangiliklar, umumiy chat, yordam xizmati (support)
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
