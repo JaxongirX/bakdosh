@@ -10,61 +10,53 @@
 <meta name="claude:search" content="Bakdosh, a mobile web app and Telegram mini app prototype for drivers in Tashkent that shows which filling stations have methane, propane or petrol right now and at what price. Drivers tap big buttons to report fuel available, long queue or none, update the price per litre or cubic metre, and confirm other drivers' reports. Uzbek, Russian and English interface, real zoomable OpenStreetMap map of real stations, station list, crowdsourced fuel finder like GasBuddy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f5f2,#11151b);--card:light-dark(#ffffff,#1a2029);--soft:light-dark(#f0f1ee,#222935);--ink:light-dark(#14181f,#eef1f4);--mute:light-dark(#5d6672,#9aa4b2);--line:light-dark(#dde1e6,#2a323d);--go:#18b863;--no:#ec4646;--wait:#f2a020;--old:#7c8794;--acc:light-dark(#0f6bff,#5aa0ff);--brand:#ff7a1a;--brand2:#ffb547}
+:root{color-scheme:light dark;--bg:light-dark(#eef0fa,#0f131b);--card:light-dark(#ffffff,#1b222d);--soft:light-dark(#f1f3f9,#252d3a);--ink:light-dark(#141a2e,#eef1f6);--mute:light-dark(#555e78,#a2abbd);--line:light-dark(#dfe3ef,#2e3746);--glass:light-dark(#ffffffb8,#1a212ccc);--rim:light-dark(#ffffff,#2b3442);--sh:light-dark(0 8px 24px #3b4a7a1f,0 8px 24px #0006);--go:#12a35a;--no:#e03c3c;--wait:#e08a00;--old:#7c8794;--acc:light-dark(#0f5fe0,#6aa8ff);--brand:#ff6a13;--brand2:#ffa32b;--grad:linear-gradient(135deg,#ffa01f,#ff5a0a);--price:light-dark(#e6f7ec,#173626);--pink:light-dark(#0a7a3c,#5fdc95)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
-button,select,input{font:inherit;color:inherit}
-header{padding:14px 16px 6px;max-width:760px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
-.brand{display:flex;gap:12px;align-items:center}
-.logo{width:46px;height:46px;flex:none}
-h1{font-size:28px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--mute);margin:0;font-size:15px}
-.lang{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
-.lang button{border:0;background:var(--card);min-width:44px;min-height:40px;font-weight:800;font-size:13px;cursor:pointer;color:var(--mute)}
-.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.tabs{display:flex;overflow-x:auto;margin:0 -16px 10px;padding:0 16px;scrollbar-width:none}
-.tab{flex:none;border:0;background:none;padding:8px 2px;margin-right:16px;min-height:44px;font-weight:800;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent}
-.tab[aria-current=page]{color:var(--ink);border-bottom-color:var(--brand)}
-.tab small{font-weight:600;font-size:11px;margin-left:4px}
-.hint{background:var(--soft);border-radius:14px;padding:10px 12px;margin:0 0 12px;font-size:14px;display:flex;gap:10px;align-items:center}
-.hint b{font-size:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 Onest,system-ui,sans-serif;overflow-x:clip}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(60vw 50vh at 0 100%,light-dark(#ffe4d6,#2a1c16),transparent),radial-gradient(60vw 60vh at 100% 0,light-dark(#e2e0fb,#1b1d33),transparent)}
+button,select,input{font:inherit;color:inherit}button{-webkit-tap-highlight-color:transparent}
+header,main,footer{max-width:1560px;margin:auto;padding-inline:16px}header{position:relative;padding-top:12px;isolation:isolate}
+body{position:relative}.hero{position:absolute;z-index:-1;inset:0 0 auto auto;width:100%;height:270px;background:url(hero.webp) right bottom/auto 106% no-repeat;-webkit-mask:linear-gradient(90deg,transparent 30%,#000 92%),linear-gradient(#000 72%,transparent);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent 30%,#000 92%),linear-gradient(#000 72%,transparent);mask-composite:intersect}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{display:flex;gap:10px;align-items:center}.logo{width:44px;height:50px;flex:none}
+h1{font-size:26px;line-height:1;margin:0;font-weight:800;letter-spacing:-.03em}
+.sub{color:var(--mute);margin:0;font-size:14px}
+.tnav{display:none}.rt{display:flex;gap:10px;align-items:center}
+.lang{display:flex;background:var(--card);border-radius:10px;overflow:hidden;flex:none;box-shadow:var(--sh)}
+.lang button{border:0;background:none;min-width:38px;min-height:40px;font-weight:700;font-size:13px;cursor:pointer}
+.lang button[aria-pressed=true]{background:light-dark(#141a2e,#eef1f6);color:light-dark(#fff,#141a2e);border-radius:9px}
+.ava{width:44px;height:44px;border:0;border-radius:50%;background:var(--card);box-shadow:var(--sh);display:grid;place-items:center;cursor:pointer;flex:none}.ava svg{width:24px;height:24px}
+@media(max-width:999px){.ht p,.brand .sub{display:none}.ht h2{max-width:250px}}.ht{padding:20px 0 46px;max-width:620px}.ht h2{font-size:clamp(23px,3.4vw,36px);line-height:1.12;font-weight:800;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}.ht h2 em{font-style:normal;color:light-dark(#e64a00,#ff8a3d);display:block}.ht p{margin:0;font-size:clamp(14px,1.4vw,18px);color:light-dark(#3e475f,#c3cad8);max-width:34ch}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.fuels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.fuels .chip:first-child{grid-column:span 2}
-@media(min-width:600px){.fuels{grid-template-columns:repeat(8,minmax(0,1fr))}}
-.chip{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:6px 4px;min-height:52px;cursor:pointer;font-weight:800;font-size:14px;line-height:1.15}
-.chip small{display:block;font-weight:600;font-size:11px;color:var(--mute)}
-.chip[aria-pressed=true]{background:var(--brand);color:#1a0f00;border-color:var(--brand)}
-.chip[aria-pressed=true] small{color:#3b2400}
-.tools{margin-top:10px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
-.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 12px;font-weight:700;cursor:pointer;white-space:nowrap}
-.btn[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
-select{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 10px;font-size:16px;width:100%}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
-.pts{font-weight:800;font-size:14px}
-main{max-width:760px;margin:auto;padding:0 16px 24px}
-#map{width:100%;height:52vh;min-height:300px;background:var(--soft);border:1px solid var(--line);border-radius:18px;margin:8px 0 12px;z-index:0;overflow:hidden}
-.leaflet-container{font:13px Manrope,system-ui,sans-serif}
-.leaflet-tooltip.lb{background:none;border:0;box-shadow:none;padding:0;margin:0;color:#14181f;font:700 10.5px/12px Manrope,system-ui,sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 1px 2px #fff}
-.leaflet-tooltip.lb:before{display:none}
-li.msg{list-style:none;color:var(--mute);padding:12px 4px;font-size:14px}
-.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 12px}
-.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-li.st{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:2px 12px;align-items:center;cursor:pointer}
-li.st:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.b{width:14px;height:14px;border-radius:50%}
-.nm{font-weight:700}
-.stt{font-weight:800;font-size:14px;text-align:end}
-.pr{grid-column:2/3;font-weight:800}
-.pr small{font-weight:600;color:var(--mute)}
-.dist{text-align:end;color:var(--mute);font-size:14px}
-.meta{grid-column:2/4;color:var(--mute);font-size:13px}
+.fuels{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:4px 16px 14px}
+.chip{flex:none;border:1px solid var(--rim);background:var(--card);border-radius:16px;padding:8px 18px;min-height:56px;min-width:92px;cursor:pointer;font-weight:700;font-size:16px;line-height:1.2;box-shadow:var(--sh)}
+.chip small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+.chip[aria-pressed=true]{background:var(--grad);color:#1d0b00;border-color:transparent;box-shadow:0 8px 20px #ff6a1355}.chip[aria-pressed=true] small{color:#3b1800}
+.tools{display:grid;grid-template-columns:auto 1fr;gap:10px;background:var(--glass);border:1px solid var(--rim);border-radius:22px;padding:10px;box-shadow:var(--sh);backdrop-filter:blur(14px)}
+.tools label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}.tools label span{flex:none}.tools label.q{position:relative;grid-column:1/-1}.rd{min-width:0}@media(max-width:999px){.tools>label:nth-child(2){grid-column:2}.tools>.rd{grid-column:1/-1!important}.tools label:not(.q) span{display:none}.tools>.rd{display:none}}.q svg{position:absolute;pointer-events:none;left:14px;width:21px;height:21px;color:var(--ink)}
+.tools input,select{width:100%;min-height:46px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:13px;padding:0 12px;font-size:16px;font-weight:500}.tools .q input{padding-left:44px}.q input::placeholder{color:var(--mute);opacity:1}
+.btn{border:1px solid var(--rim);background:var(--card);border-radius:14px;min-height:46px;padding:0 14px;font-weight:700;cursor:pointer;white-space:nowrap;box-shadow:var(--sh);display:inline-flex;align-items:center;gap:8px}.btn svg{width:20px;height:20px;color:#ff2d55}.btn:disabled{opacity:.45}
+main{padding-top:14px}.pan{background:var(--glass);border:1px solid var(--rim);border-radius:26px;padding:8px;box-shadow:var(--sh);margin-bottom:14px}
+#map{width:100%;height:50vh;min-height:320px;background:var(--soft);border-radius:20px;z-index:0;overflow:hidden}.leaflet-tile-pane{filter:saturate(.8) brightness(1.05)}:root[data-theme=dark] .leaflet-tile-pane{filter:saturate(.6) brightness(.72)}
+.leaflet-container{font:13px Onest,system-ui,sans-serif}.leaflet-bar{border:0!important;border-radius:14px!important;overflow:hidden;box-shadow:var(--sh)!important}.leaflet-bar a{background:var(--card)!important;color:var(--ink)!important;width:44px!important;height:42px!important;line-height:42px!important;font-size:24px!important;border-color:var(--line)!important}.leaflet-control-attribution{font-size:10px}
+.leaflet-tooltip.lb{background:none;border:0;box-shadow:none;padding:0;margin:0;color:#141a2e;font:700 10.5px/12px Onest,system-ui,sans-serif;white-space:nowrap;pointer-events:none;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 3px #fff,0 1px 2px #fff}.leaflet-tooltip.lb:before{display:none}
+.leaflet-popup-content-wrapper{background:var(--card);color:var(--ink);border-radius:18px;box-shadow:0 10px 30px #1a234533;padding:0}.leaflet-popup-content{margin:0!important;width:auto!important}.leaflet-popup-tip{background:var(--card)}
+.pop{display:flex;gap:12px;align-items:center;border:0;background:none;padding:10px 14px 10px 10px;text-align:start;cursor:pointer;font-size:14px;line-height:1.35;width:max-content;max-width:270px}.pop i{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}.pop i svg{width:22px;height:22px;color:#fff}.pop b{display:block;font-size:15px}.pop>svg{width:18px;flex:none}
+.mepin{width:46px;height:46px;border-radius:50%;background:var(--grad);border:4px solid #fff;display:grid;place-items:center;box-shadow:0 0 0 16px #ff6a1326,0 0 0 34px #ff6a1314,0 4px 12px #0003}.mepin svg{width:22px;color:#fff}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:10px 8px 4px}.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lh{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 8px 10px}.lh h2{font-size:18px;margin:0;font-weight:700;display:flex;gap:8px;align-items:center;line-height:1.2}.lh h2 svg{width:22px;height:24px;flex:none}.lh .sub{font-size:13px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li.msg{color:var(--mute);padding:12px 8px;font-size:14px}
+li.st{background:var(--card);border:1.5px solid var(--rim);border-radius:18px;padding:9px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:3px 10px;align-items:center;cursor:pointer;box-shadow:0 2px 8px #3b4a7a14}li.st.sel{border-color:var(--brand)}
+.th{grid-column:1;grid-row:1/3;width:76px;height:66px;border-radius:13px;overflow:hidden;display:block}.th svg{width:100%;height:100%;display:block}
+.nm{grid-column:2;grid-row:1;align-self:end;display:flex;align-items:center;font-weight:700;line-height:1.25;overflow-wrap:anywhere}.nm b{font-weight:700}.ht2{border:0;background:none;width:40px;height:40px;flex:none;margin:-9px -3px -9px -9px;cursor:pointer;vertical-align:middle;padding:9px}.ht2 svg{width:22px;height:22px;display:block;color:var(--mute)}.ht2[aria-pressed=true] svg{fill:#ff2d55;color:#ff2d55}
+.pr{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:4px;align-items:stretch}.pb{background:var(--price);border-radius:12px;padding:5px 10px;font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap}.pb small{display:block;font-size:13px;font-weight:700;color:var(--pink)}.pb span{font-size:13px;font-weight:500}.pb.e{background:var(--soft);font-size:13px;font-weight:600;color:var(--mute);white-space:normal;max-width:96px;text-align:center}
+.meta{grid-column:2;grid-row:2;align-self:start;color:var(--mute);font-size:13px;line-height:1.35}.meta b{font-weight:700}.b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.ar{display:none}
 .go{background:var(--go)}.no{background:var(--no)}.wait{background:var(--wait)}.old,.none{background:var(--old)}
-.tgo{color:var(--go)}.tno{color:var(--no)}.twait{color:var(--wait)}.told,.tnone{color:var(--mute)}
+.tgo{color:light-dark(#0a7a3c,#4cd38a)}.tno{color:light-dark(#c22525,#ff7b7b)}.twait{color:light-dark(#9a5b00,#ffb547)}.told,.tnone{color:var(--mute)}
+li.st:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sheet{z-index:1000;position:fixed;inset:auto 0 0 0;max-height:90vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0006;transform:translateY(105%);transition:transform .2s}
 #sheet.on{transform:none}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
@@ -75,11 +67,11 @@ li.st:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid v
 .lbl{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
 .big{font-size:22px;font-weight:800;margin:2px 0}
 .rep{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.rep button{min-height:64px;border-radius:14px;border:0;font-weight:800;cursor:pointer;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px}
+.rep button{min-height:64px;border-radius:14px;border:0;font-weight:800;cursor:pointer;color:#fff;text-shadow:0 1px 2px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px}
 .rep button span{font-size:22px;line-height:1}
 .prow{display:flex;gap:8px;margin-top:10px}
 .prow input{flex:1;min-height:52px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 12px;font-size:20px;font-weight:800}
-.prow button{min-height:52px;border-radius:12px;border:0;background:var(--brand);color:#1a0f00;font-weight:800;padding:0 16px;cursor:pointer}
+.prow button{min-height:52px;border-radius:12px;border:0;background:var(--grad);color:#1a0f00;font-weight:800;padding:0 16px;cursor:pointer}
 .ok{border:1px solid var(--line);background:var(--card);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;cursor:pointer;margin-top:8px}
 .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .links a,.sec{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 14px;font-weight:700;color:var(--ink);text-decoration:none;background:none;cursor:pointer}
@@ -87,40 +79,42 @@ h3{font-size:16px;margin:16px 0 6px}
 .rl li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:8px 0;font-size:14px}
 .rl button{min-height:36px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:none;cursor:pointer;font-size:14px}
 .note{color:var(--mute);font-size:13px;margin:12px 0 0}
-@media(min-width:960px){header,footer{max-width:1180px}
-main{max-width:1180px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0 20px;align-items:start}
-#map,.legend{grid-column:1}#map{position:sticky;top:12px;height:78vh}.legend{grid-row:2}#list{grid-column:2;grid-row:1/3;margin-top:8px}
-.fuels{max-width:620px}.tools{max-width:620px}#sheet{left:50%;right:auto;width:560px;transform:translate(-50%,105%)}#sheet.on{transform:translate(-50%,0)}}
-footer{max-width:760px;margin:auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
+@media(min-width:1000px){header,main,footer{padding-inline:32px}header{padding-top:14px}.hero{height:372px;width:min(74%,1380px);background-size:cover;background-position:right top;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 40%),linear-gradient(#000 74%,transparent)}.logo{width:58px;height:66px}h1{font-size:36px}.sub{font-size:16px}.lh .sub{font-size:14px}
+.tnav{display:flex;gap:4px;background:var(--glass);border:1px solid var(--rim);border-radius:30px;padding:8px 12px;box-shadow:var(--sh);backdrop-filter:blur(14px)}.tnav button{border:0;background:none;border-radius:20px;min-height:46px;padding:0 16px;font-weight:600;font-size:16px;display:flex;gap:9px;align-items:center;cursor:pointer;white-space:nowrap;position:relative}.tnav button:hover{background:var(--soft)}.tnav button[aria-current]{background:light-dark(#ffe9dc,#3a2417);color:light-dark(#d94400,#ff9a57)}.tnav svg{width:24px;height:24px}
+.ht{padding:22px 0 34px}.fuels{margin:0 -32px;padding:4px 32px 16px;gap:14px}.chip{min-width:116px;min-height:60px}.chip:first-child{min-width:210px}
+.tools{grid-template-columns:auto minmax(240px,1.3fr) minmax(200px,1fr) minmax(260px,1.6fr);padding:10px 14px;gap:18px}.tools label.q{grid-column:auto}
+main{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:18px;align-items:start;padding-top:16px}.pan{padding:10px;margin:0}#map{height:calc(100vh - 250px);min-height:400px}.mp{position:sticky;top:14px}
+.lp{max-height:calc(100vh - 190px);min-height:460px;overflow:auto}.lh{position:sticky;top:-10px;z-index:2;background:var(--card);margin:-10px -10px 8px;padding:14px 18px;border-radius:24px 24px 0 0}.lh h2{font-size:20px}
+li.st{grid-template-columns:96px minmax(0,1fr) auto 118px 30px;gap:3px 14px;padding:8px 12px 8px 8px}.th{width:96px;height:62px}.nm{align-self:end;font-size:17px}.meta{align-self:start}.ds{grid-column:3;grid-row:1/3}.pr{grid-column:4}.ar{display:grid;place-items:center;grid-column:5;grid-row:1/3;width:28px;height:28px;border-radius:50%;background:var(--grad);color:#fff}.ar svg{width:16px}
+#sheet{left:50%;right:auto;width:560px;transform:translate(-50%,105%)}#sheet.on{transform:translate(-50%,0)}}
+.ds{color:var(--mute);font-size:14px;white-space:nowrap}.ds svg{width:15px;height:17px;vertical-align:-3px;margin-right:4px}@media(max-width:999px){.ds{display:none}.nm{font-size:15px}.th{width:68px;height:60px}li.st{grid-template-columns:68px minmax(0,1fr) auto}}@media(min-width:1000px){.dm{display:none}}
+footer{padding-block:10px 30px;color:var(--mute);font-size:13px}
 #toast{z-index:1001!important;position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;max-width:92vw;display:none;z-index:9}
 </style>
 </head>
 <body>
+<div class="hero" aria-hidden="true"></div>
 <header>
 <div class="top">
-<div class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="var(--brand)"/><path d="M24 9c-6 8-11 13.5-11 20a11 11 0 0 0 22 0c0-6.5-5-12-11-20z" fill="#1a0f00"/><path d="M24 22c-3 4-5 6.5-5 9a5 5 0 0 0 10 0c0-2.5-2-5-5-9z" fill="var(--brand2)"/></svg>
+<div class="brand"><svg class="logo" viewBox="0 0 44 50" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff9a1f"/><stop offset="1" stop-color="#f9480a"/></linearGradient></defs><path d="M22 1c2 5 7 5 9 9 1-2 3-3 5-3-1 5 6 11 6 21a20 21 0 0 1-40 0C2 18 9 12 8 7c2 0 4 1 5 3 2-4 7-4 9-9z" fill="url(#lg)"/><path d="M22 14c1 6 10 9 10 18a10 10 0 0 1-20 0c0-4 2-6 4-8 0 2 1 3 2 4 0-6 1-10 4-14z" fill="#fff"/><path d="M22 27c1 3 4 4 4 7a4 4 0 0 1-8 0c0-3 3-4 4-7z" fill="#f9560f"/></svg>
 <div><h1>Bakdosh</h1><p class="sub" data-t="tagline"></p></div></div>
-<div class="lang" id="lang" role="group" aria-label="Language"></div>
+<nav class="tnav" id="tnav"></nav>
+<div class="rt"><div class="lang" id="lang" role="group" aria-label="Language"></div><button class="ava" data-top="me" id="ava"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="4.200"/><path d="M4 20c0-4.500 3.500-7 8-7s8 2.500 8 7z"/></svg></button></div>
 </div>
-<nav class="tabs" id="tabs"></nav>
-<p class="hint"><b aria-hidden="true">👆</b><span data-t="intro"></span></p>
+<div class="ht"><h2><span data-t="h1a"></span> <em data-t="h1b"></em></h2><p data-t="h1c"></p></div>
 <div class="fuels" id="fuels" role="group"></div>
 <div class="tools">
-<button class="btn" id="loc">📍 <span data-t="near"></span></button>
-<select id="dist"></select>
-<button class="btn" id="sort" aria-pressed="false">₿</button>
+<button class="btn" id="loc"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg><span data-t="near"></span></button>
+<label><span data-t="regL"></span><select id="dist"></select></label>
+<label style="grid-column:auto" class="rd"><span data-t="radL"></span><select id="rad"></select></label>
+<label class="q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="7"/><path d="m16 16 5 5"/></svg><input id="find" type="search" autocomplete="off"></label>
 </div>
-<div class="bar"><span class="sub" id="count"></span><span class="pts" id="pts"></span></div>
 </header>
 <main>
-<div id="map" role="region" aria-label="Map"></div>
-<div class="legend" id="legend"></div>
-<ul id="list"></ul>
+<section class="pan mp"><div id="map" role="region" aria-label="Map"></div><div class="legend" id="legend"></div></section>
+<section class="pan lp"><div class="lh"><div><h2><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"/></svg><span data-t="listT"></span></h2><span class="sub" id="count"></span></div><button class="btn" id="sort" aria-pressed="false"></button></div><ul id="list"></ul></section>
 </main>
-<footer>
-<p id="mode"></p>
-<p data-t="source"></p>
-</footer>
+<footer><p id="mode"></p><p data-t="source"></p></footer>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sw" id="sbody"></div></div>
 <div id="toast" role="status"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -129,7 +123,7 @@ footer{max-width:760px;margin:auto;padding:0 16px 40px;color:var(--mute);font-si
 {
 // ---- Tarjimalar / Переводы / Translations ----
 const TR={
-uz:{previewNote:"Bu Claude ichidagi ko'rinish: tashqi xarita va OpenStreetMap ma'lumoti bu yerda yuklanmaydi. Haqiqiy xarita va shoxobchalar Vercel saytida va @bakdosh_bot ichida ochiladi.",loading:"Shoxobchalar yuklanmoqda…",loadFail:"Shoxobchalarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",retry:"Qayta urinish",station:"Yoqilg'i shoxobchasi",unknownFuel:"yoqilg'i turi hali yozilmagan",region:"Hudud",tashkent:"Toshkent tumanlari",cities:"Shaharlar",inView:n=>"Xaritada "+n+" ta shoxobcha",more:"Ko'proq ko'rish uchun xaritani yaqinlashtiring",source:"Shoxobchalar joyi: © OpenStreetMap ishtirokchilari (ODbL). Bor-yo'qligi va narxni haydovchilar yozadi.",mapOff:"Xarita rasmi yuklanmadi, shoxobchalar ro'yxatda.",tagline:"Haydovchilarning yo'ldoshi · Toshkent",intro:"Shoxobchani bosing: yoqilg'i bormi va narxi qancha, bir tugma bilan yozing.",
+uz:{previewNote:"Bu Claude ichidagi ko'rinish: tashqi xarita va OpenStreetMap ma'lumoti bu yerda yuklanmaydi. Haqiqiy xarita va shoxobchalar Vercel saytida va @bakdosh_bot ichida ochiladi.",loading:"Shoxobchalar yuklanmoqda…",loadFail:"Shoxobchalarni yuklab bo'lmadi. Internetni tekshirib, qayta urinib ko'ring.",retry:"Qayta urinish",station:"Yoqilg'i shoxobchasi",unknownFuel:"yoqilg'i turi hali yozilmagan",region:"Hudud",tashkent:"Toshkent tumanlari",cities:"Shaharlar",inView:n=>"Xaritada "+n+" ta shoxobcha",more:"Ko'proq ko'rish uchun xaritani yaqinlashtiring",source:"Shoxobchalar joyi: © OpenStreetMap ishtirokchilari (ODbL). Bor-yo'qligi va narxni haydovchilar yozadi.",mapOff:"Xarita rasmi yuklanmadi, shoxobchalar ro'yxatda.",tagline:"Haydovchilarning yo'ldoshi",intro:"Shoxobchani bosing: yoqilg'i bormi va narxi qancha, bir tugma bilan yozing.",
 sec:{fuel:"Yoqilg'i",road:"Yo'l holati",wash:"Avtoyuvish",service:"Ustaxona"},soon:"tez orada",soonT:"bo'limi tez orada qo'shiladi",
 fuel:{metan:["Metan","m³"],propan:["Propan","litr"],ai80:["AI-80","litr"],ai92:["AI-92","litr"],ai95:["AI-95","litr"],diesel:["Dizel","litr"]},
 near:"Yaqinim",district:"Tumanni tanlang",sortNear:"Yaqin",sortCheap:"Arzon",pts:"Ballar",count:n=>n+" ta shoxobcha",
@@ -148,8 +142,8 @@ modeLocal:"Xabarlar faqat shu telefonda saqlanadi.",modeDb:"Xabarlar umumiy baza
 loadErr:"Ma'lumotni yuklab bo'lmadi",saveErr:"Saqlanmadi. Yozish huquqi kerak bo'lishi mumkin.",dbErr:"Umumiy bazaga ulanib bo'lmadi, xabarlar shu telefonda saqlanadi",
 sample:"Bakdosh sinov versiyasi. Shoxobchalar ro'yxati namuna: nomlar, joylar va narxlar haqiqiy emas.",
 needTg:"Yozish uchun Telegram'dagi @bakdosh_bot orqali kiring",noDb:"Umumiy baza hali ulanmagan: xabarlar faqat shu telefonda saqlanadi.",alertSet:"Yoqilg'i kelsa, bot Telegram'da yozadi",noteDb:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" yoqilsa, bot Telegram'da yozadi.",
-all:"Hammasi",allSub:"barcha shoxobcha",short:"AYoQSh",petrol:"Benzin / turi noma'lum",more2:n=>"Yana "+n+" ta shoxobchada yoqilg'i turi hali yozilmagan. Ularni \"Hammasi\"da ko'rasiz.",nothing:"Bu joyda bunday shoxobcha topilmadi. Xaritani suring yoki kichraytiring.",kinds:["Metan shoxobchasi","Propan shoxobchasi","Benzin shoxobchasi","Metan va benzin"]},
-ru:{previewNote:"Это предпросмотр внутри Claude: внешняя карта и данные OpenStreetMap здесь не загружаются. Настоящая карта и заправки открываются на сайте Vercel и в @bakdosh_bot.",loading:"Загружаем заправки…",loadFail:"Не удалось загрузить заправки. Проверьте интернет и попробуйте снова.",retry:"Повторить",station:"Заправка",unknownFuel:"вид топлива ещё не указан",region:"Регион",tashkent:"Районы Ташкента",cities:"Города",inView:n=>"На карте: "+n,more:"Приблизьте карту, чтобы увидеть больше",source:"Расположение заправок: © участники OpenStreetMap (ODbL). Наличие и цены отмечают водители.",mapOff:"Карта не загрузилась, заправки в списке.",tagline:"Попутчик водителя · Ташкент",intro:"Нажмите на заправку: отметьте одной кнопкой, есть ли топливо и сколько стоит.",
+h1a:"Yaqin atrofdagi",h1b:"yoqilg'i shoxobchalarini toping",h1c:"Qayerda yoqilg'i bor, navbat qancha va narxi necha so'm, haydovchilarning o'zi yozadi.",regL:"Hudud:",regP:"Hududni tanlang",radL:"Masofa:",radAll:"Cheklanmagan",radN:n=>n+" km gacha",findP:"Shoxobcha nomi yoki manzili",listT:"Yaqin atrofdagi shoxobchalar",found:n=>n+" ta topildi",noP:"Narx yo'q",top:["Bosh sahifa","Yoqilg'i daftari","Statistika","Sevimlilar","Eslatmalar"],all:"Hammasi",allSub:"barcha shoxobcha",short:"AYoQSh",petrol:"Benzin / turi noma'lum",more2:n=>"Yana "+n+" ta shoxobchada yoqilg'i turi hali yozilmagan. Ularni \"Hammasi\"da ko'rasiz.",nothing:"Bu joyda bunday shoxobcha topilmadi. Xaritani suring yoki kichraytiring.",kinds:["Metan shoxobchasi","Propan shoxobchasi","Benzin shoxobchasi","Metan va benzin"]},
+ru:{previewNote:"Это предпросмотр внутри Claude: внешняя карта и данные OpenStreetMap здесь не загружаются. Настоящая карта и заправки открываются на сайте Vercel и в @bakdosh_bot.",loading:"Загружаем заправки…",loadFail:"Не удалось загрузить заправки. Проверьте интернет и попробуйте снова.",retry:"Повторить",station:"Заправка",unknownFuel:"вид топлива ещё не указан",region:"Регион",tashkent:"Районы Ташкента",cities:"Города",inView:n=>"На карте: "+n,more:"Приблизьте карту, чтобы увидеть больше",source:"Расположение заправок: © участники OpenStreetMap (ODbL). Наличие и цены отмечают водители.",mapOff:"Карта не загрузилась, заправки в списке.",tagline:"Попутчик водителя",intro:"Нажмите на заправку: отметьте одной кнопкой, есть ли топливо и сколько стоит.",
 sec:{fuel:"Топливо",road:"Дороги",wash:"Автомойки",service:"Автосервис"},soon:"скоро",soonT:"— раздел скоро появится",
 fuel:{metan:["Метан","м³"],propan:["Пропан","л"],ai80:["АИ-80","л"],ai92:["АИ-92","л"],ai95:["АИ-95","л"],diesel:["Дизель","л"]},
 near:"Рядом",district:"Выберите район",sortNear:"Рядом",sortCheap:"Дешевле",pts:"Баллы",count:n=>n+" заправок",
@@ -168,8 +162,8 @@ modeLocal:"Отметки сохраняются только на этом те
 loadErr:"Не удалось загрузить данные",saveErr:"Не сохранилось. Возможно, нужны права на запись.",dbErr:"Нет связи с общей базой, отметки сохраняются на этом телефоне",
 sample:"Тестовая версия Bakdosh. Список заправок — образец: названия, места и цены не настоящие.",
 needTg:"Чтобы отмечать, откройте через @bakdosh_bot в Telegram",noDb:"Общая база ещё не подключена: отметки только на этом телефоне.",alertSet:"Когда топливо появится, бот напишет в Telegram",noteDb:"Отметка +10, цена +5, проверка +2 балла. Если включить «Сообщить», бот напишет в Telegram.",
-all:"Все",allSub:"все заправки",short:"АЗС",petrol:"Бензин / вид не указан",more2:n=>"Ещё "+n+" заправок без указанного вида топлива. Они видны во вкладке «Все».",nothing:"Здесь таких заправок не найдено. Подвиньте или отдалите карту.",kinds:["АГНКС (метан)","АГЗС (пропан)","АЗС (бензин)","АЗС + метан"]},
-en:{previewNote:"This is a preview inside Claude: outside map tiles and OpenStreetMap data don't load here. The real map and stations open on the Vercel site and in @bakdosh_bot.",loading:"Loading stations…",loadFail:"Couldn't load stations. Check your connection and try again.",retry:"Retry",station:"Fuel station",unknownFuel:"fuel types not reported yet",region:"Region",tashkent:"Tashkent districts",cities:"Cities",inView:n=>n+" stations on the map",more:"Zoom in to see more",source:"Station locations: © OpenStreetMap contributors (ODbL). Availability and prices come from drivers.",mapOff:"Map tiles didn't load, stations are in the list.",tagline:"The driver's companion · Tashkent",intro:"Tap a station: report with one button whether it has fuel and what it costs.",
+h1a:"Найдите",h1b:"заправку рядом с вами",h1c:"Где есть топливо, какая очередь и цена, отмечают сами водители.",regL:"Регион:",regP:"Выберите регион",radL:"Расстояние:",radAll:"Любое",radN:n=>"до "+n+" км",findP:"Название или адрес заправки",listT:"Заправки рядом",found:n=>"Найдено: "+n,noP:"Нет цены",top:["Главная","Журнал заправок","Статистика","Избранное","Напоминания"],all:"Все",allSub:"все заправки",short:"АЗС",petrol:"Бензин / вид не указан",more2:n=>"Ещё "+n+" заправок без указанного вида топлива. Они видны во вкладке «Все».",nothing:"Здесь таких заправок не найдено. Подвиньте или отдалите карту.",kinds:["АГНКС (метан)","АГЗС (пропан)","АЗС (бензин)","АЗС + метан"]},
+en:{previewNote:"This is a preview inside Claude: outside map tiles and OpenStreetMap data don't load here. The real map and stations open on the Vercel site and in @bakdosh_bot.",loading:"Loading stations…",loadFail:"Couldn't load stations. Check your connection and try again.",retry:"Retry",station:"Fuel station",unknownFuel:"fuel types not reported yet",region:"Region",tashkent:"Tashkent districts",cities:"Cities",inView:n=>n+" stations on the map",more:"Zoom in to see more",source:"Station locations: © OpenStreetMap contributors (ODbL). Availability and prices come from drivers.",mapOff:"Map tiles didn't load, stations are in the list.",tagline:"The driver's companion",intro:"Tap a station: report with one button whether it has fuel and what it costs.",
 sec:{fuel:"Fuel",road:"Roads",wash:"Car wash",service:"Repair"},soon:"soon",soonT:"section is coming soon",
 fuel:{metan:["Methane","m³"],propan:["Propane","L"],ai80:["AI-80","L"],ai92:["AI-92","L"],ai95:["AI-95","L"],diesel:["Diesel","L"]},
 near:"Near me",district:"Choose a district",sortNear:"Nearest",sortCheap:"Cheapest",pts:"Points",count:n=>n+" stations",
@@ -188,7 +182,7 @@ modeLocal:"Reports are saved on this phone only.",modeDb:"Reports are shared: ev
 loadErr:"Couldn't load data",saveErr:"Not saved. You may need write access.",dbErr:"Couldn't reach the shared database, reports stay on this phone",
 sample:"Bakdosh test version. Stations are samples: names, places and prices are not real.",
 needTg:"To report, open the app from @bakdosh_bot in Telegram",noDb:"Shared database isn't connected yet: reports stay on this phone.",alertSet:"The bot will message you on Telegram when it's back",noteDb:"Report +10, price +5, check +2 points. Turn on \"Tell me\" and the bot messages you on Telegram.",
-all:"All",allSub:"every station",short:"Station",petrol:"Petrol / type unknown",more2:n=>n+" more stations have no fuel type yet. See them under \"All\".",nothing:"No such stations here. Move the map or zoom out.",kinds:["CNG station","LPG station","Petrol station","CNG + petrol"]}};
+h1a:"Find a",h1b:"fuel station near you",h1c:"Drivers report where there is fuel, how long the queue is and what it costs.",regL:"Region:",regP:"Choose a region",radL:"Distance:",radAll:"Any",radN:n=>"within "+n+" km",findP:"Station name or address",listT:"Stations nearby",found:n=>n+" found",noP:"No price",top:["Home","Fuel log","Statistics","Favourites","Reminders"],all:"All",allSub:"every station",short:"Station",petrol:"Petrol / type unknown",more2:n=>n+" more stations have no fuel type yet. See them under \"All\".",nothing:"No such stations here. Move the map or zoom out.",kinds:["CNG station","LPG station","Petrol station","CNG + petrol"]}};
 const LANGS=[["uz","UZ"],["ru","RU"],["en","EN"]];
 // Bo'limlar: hozir faqat "fuel" ishlaydi. Yangi bo'lim qo'shish uchun shu ro'yxatga va TR ga yozing.
 const SECTIONS=[["fuel",true],["road",false],["wash",false],["service",false]];
@@ -199,7 +193,7 @@ const CITIES=[["Samarqand",39.654,66.975],["Buxoro",39.768,64.421],["Farg'ona",4
 let S=[];const SI=new Map();
 const LS={get(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pickLang=c=>{c=String(c||"").slice(0,2).toLowerCase();return c==="ru"||c==="en"||c==="uz"?c:(c==="kk"||c==="ky"||c==="tg"||c==="be"||c==="uk")?"ru":null};
-const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,sort:LS.get("bk_sort","near"),
+const st={lang:LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_sort","near"),
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
 if(st.fuel!=="all"&&!FUELS.includes(st.fuel))st.fuel="all";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
@@ -240,9 +234,14 @@ const priceHTML=p=>p?`${money(p.p)} <small>${T_().cur}${T_().per}${unit(p.fuel)}
 function staticText(){const t=T_();document.documentElement.lang=st.lang;
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
 $("#lang").innerHTML=LANGS.map(([k,n])=>`<button data-lang="${k}" aria-pressed="${k===st.lang}">${n}</button>`).join("");
-$("#tabs").innerHTML=SECTIONS.map(([k,on])=>`<button class="tab" data-tab="${k}"${on?' aria-current="page"':""}>${t.sec[k]}${on?"":"<small>"+t.soon+"</small>"}</button>`).join("");
-const dv=$("#dist").value;$("#dist").innerHTML=`<option value="">${t.region}</option><optgroup label="${t.tashkent}">`+DIST.map(([d])=>`<option>${esc(d)}</option>`).join("")+`</optgroup><optgroup label="${t.cities}">`+CITIES.map(([d])=>`<option>${esc(d)}</option>`).join("")+"</optgroup>";$("#dist").value=dv;
-$("#mode").textContent=st.db?t.modeDb:t.modeLocal}
+const dv=$("#dist").value;$("#dist").innerHTML=`<option value="">${t.regP}</option><optgroup label="${t.tashkent}">`+DIST.map(([d])=>`<option>${esc(d)}</option>`).join("")+`</optgroup><optgroup label="${t.cities}">`+CITIES.map(([d])=>`<option>${esc(d)}</option>`).join("")+"</optgroup>";$("#dist").value=dv;
+$("#mode").textContent=st.db?t.modeDb:t.modeLocal;$("#find").placeholder=t.findP;$("#find").setAttribute("aria-label",t.findP);$("#ava").setAttribute("aria-label","Profil");
+$("#rad").innerHTML=`<option value="0">${t.radAll}</option>`+[2,5,10,20].map(n=>`<option value="${n}"${n===st.rad?" selected":""}>${t.radN(n)}</option>`).join("");
+$("#tnav").innerHTML=[["map","home"],["log","flame"],["stat","bars"],["fav","heart"],["remind","bell"]].map(([k,i],n)=>`<button data-top="${k}"${n?"":' aria-current="page"'}${k==="remind"?` aria-label="${t.top[n]}" title="${t.top[n]}"`:""}>${ic(i)}${k==="remind"?"":t.top[n]}</button>`).join("")}
+const IC={home:'<path d="M4 11.500 12 4l8 7.500V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/>',flame:'<path d="M12 3c.6 3.600 6 6 6 11.500a6 6 0 0 1-12 0c0-2.200 1-3.600 2.200-4.800.3 1.300 1 2 1.700 2.300C9.500 8.400 10.400 5 12 3z"/>',bars:'<path d="M5 20v-5M10 20V10M15 20v-8M20 20V5"/>',heart:'<path d="M12 20S4 15 4 9.200A4.200 4.200 0 0 1 12 7a4.200 4.200 0 0 1 8 2.200C20 15 12 20 12 20z"/>',bell:'<path d="M6 10a6 6 0 0 1 12 0c0 5 2 6 2 7H4c0-1 2-2 2-7zM10 20.500h4"/>',next:'<path d="m9 5 7 7-7 7"/>',pin:'<path d="M12 21s-6.500-7-6.500-12a6.500 6.500 0 0 1 13 0c0 5-6.500 12-6.500 12z"/><circle cx="12" cy="9" r="2"/>'};
+function ic(k){return`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`}
+// Ro'yxatdagi kichik rasm: haqiqiy foto emas, yoqilg'i turiga qarab rangi o'zgaradi
+function thumb(s){const k=s.f.includes("metan")?["#0891b2","#cdeef5"]:s.f.includes("propan")?["#7c4df0","#e4dbff"]:["#ff6a13","#ffe1cc"];return`<svg viewBox="0 0 96 64" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="${k[1]}" d="M0 0h96v64H0z"/><circle cx="76" cy="17" r="8" fill="#fff" opacity=".75"/><path fill="#59627a" d="M0 52h96v12H0z"/><path fill="#8a93a8" d="M24 24h5v29h-5zM66 24h5v29h-5z"/><path fill="#2b3350" d="M12 14h66l6 11H8z"/><path fill="${k[0]}" d="M9 22h74l1 4H8z"/><rect x="38" y="33" width="15" height="20" rx="2" fill="${k[0]}"/><rect x="41" y="36" width="9" height="6" rx="1" fill="#fff"/><path d="M53 37h3v10c0 3 4 3 4 0v-8l-3-3" fill="none" stroke="#2b3350" stroke-width="1.800"/></svg>`}
 
 function legend(){const t=T_(),i=(c,n)=>`<span><i style="background:${c}"></i>${n}</span>`,f=st.fuel;
 $("#legend").innerHTML=i(COL.go,t.st.go)+i(COL.wait,t.st.wait)+i(COL.no,t.st.no)+(f==="all"?i(KIND.metan,fuelName("metan"))+i(KIND.propan,fuelName("propan"))+i(COL.none,t.petrol):i(KIND[f]||COL.none,t.legendOld))}
@@ -253,37 +252,47 @@ const t=T_(),T=trust();
 legend();
 $("#fuels").innerHTML=`<button class="chip" data-f="all" aria-pressed="${st.fuel==="all"}">${t.all}<small>${t.allSub}</small></button>`+FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}">${fuelName(f)}<small>${t.cur}/${unit(f)}</small></button>`).join("");
 $("#sort").textContent=(st.sort==="cheap"?"↓ ":"⇅ ")+(st.sort==="cheap"?t.sortCheap:t.sortNear);$("#sort").setAttribute("aria-pressed",st.sort==="cheap");$("#sort").disabled=st.fuel==="all";
-$("#pts").textContent="★ "+t.pts+": "+myPoints();
 if(st.load!=="ok"){$("#count").textContent="";$("#list").innerHTML=st.load==="loading"?`<li class="msg">${t.loading}</li>`:`<li class="msg">${window.claude&&window.claude.use?t.previewNote:t.loadFail}<br><button class="btn" data-retry>${t.retry}</button></li>`;return}
 const c=viewCenter(),ref=st.pos||c;
 const A=st.fuel==="all",by=told(),has=s=>A||s.f.includes(st.fuel)||!!(by.get(s.id)&&by.get(s.id).has(st.fuel));
-const all=S.filter(has);
+const Q=st.find.trim().toLowerCase(),hit=s=>(sname(s)+" "+s.n+" "+s.b+" "+s.a+" "+s.c).toLowerCase().includes(Q);
+const all=S.filter(s=>has(s)&&(!Q||hit(s))&&(!st.rad||km(ref[0],ref[1],s.la,s.lo)<=st.rad));
 // "Hammasi"da eng yangi xabar qaysi yoqilg'iga tegishli bo'lsa, o'sha ko'rsatiladi
 const stat=s=>{if(!A)return{...status(s.id,st.fuel,T),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f,T);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
 const act=new Set(st.reports.map(r=>r.sid));
 if(layer){const show=new Set(all.map(s=>s.id));for(const s of S){const m=MK.get(s.id);if(!show.has(s.id)){if(layer.hasLayer(m))layer.removeLayer(m);continue}
-const x=stat(s);m.setStyle({fillColor:dot(s,x),radius:x.k==="none"?7:9});if(!layer.hasLayer(m))layer.addLayer(m)}}
+const x=stat(s);m.setStyle({fillColor:dot(s,x),radius:pinR(s,x)});if(!layer.hasLayer(m))layer.addLayer(m)}}
 const prices=s=>(A?FUELS:[st.fuel]).map(f=>price(s.id,f)).filter(Boolean);
-let V=all.filter(inView).map(s=>{const ps=prices(s);return{s,x:stat(s),ps,p:ps[0]||null,d:km(ref[0],ref[1],s.la,s.lo)}});
-labels(V);
+let V=(Q?all:all.filter(inView)).map(s=>{const ps=prices(s);return{s,x:stat(s),ps,p:ps[0]||null,d:km(ref[0],ref[1],s.la,s.lo)}});
+labels(Q?V.filter(v=>inView(v.s)):V);
 const rank={go:0,wait:1,old:2,none:3,no:4};
 V.sort((a,b)=>{if(st.sort==="cheap"&&!A){const pa=a.p?a.p.p:1e9,pb=b.p?b.p.p:1e9;if(pa!==pb)return pa-pb}return a.d-b.d||rank[a.x.k]-rank[b.x.k]});
 const total=V.length;V=V.slice(0,60);
-$("#count").textContent=t.inView(total);const unk=A?0:S.filter(s=>!s.f.length&&!has(s)&&inView(s)).length;
-$("#list").innerHTML=V.map(({s,x,p,ps,d})=>`<li class="st" tabindex="0" data-s="${s.id}"><span class="b" style="background:${dot(s,x)}"></span><span class="nm">${esc(sname(s))}</span><span class="stt t${x.k}">${t.st[x.k]}</span><span></span><span class="pr">${ps.length>1||A&&p?ps.map(z=>`<small>${fuelName(z.fuel)}</small> ${priceHTML(z)}`).join(" · "):priceHTML(p)}</span><span class="dist">${d.toFixed(1)} km</span><span class="meta">${esc([s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "))}${s.a||s.c||(s.n&&s.b&&s.b!==s.n)?" · ":""}${A&&s.f.length?s.f.map(fuelName).join(", ")+" · ":""}${x.at?(A?fuelName(x.f)+" ":"")+ago(x.at):t.nobody}${x.qi!=null?" · "+t.q[x.qi]:""}${p?" · "+t.price.toLowerCase()+" "+ago(p.at):""}${s.f.length?"":" · "+t.unknownFuel}</span></li>`).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${t.nothing}</li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
+$("#count").textContent=Q?t.found(total):t.inView(total);const unk=A||Q?0:S.filter(s=>!s.f.length&&!has(s)&&inView(s)).length;
+$("#list").innerHTML=V.map(({s,x,ps,d})=>{const fav=BK.isFav&&BK.isFav(s.id),sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "),dd=d.toFixed(1)+" km";
+return`<li class="st${s.id===st.hi?" sel":""}" tabindex="0" data-s="${s.id}"><span class="th">${thumb(s)}</span><div class="nm"><button class="ht2" data-fav="${s.id}" aria-pressed="${!!fav}" aria-label="${t.top[3]}">${ic("heart")}</button><b>${esc(sname(s))}</b></div><div class="meta"><span class="dm">${dd} · </span>${esc(sub||(s.f.length?s.f.map(fuelName).join(", "):t.unknownFuel))}${x.at?`<br><i class="b ${x.k}"></i><b class="t${x.k}">${A?fuelName(x.f)+": ":""}${t.st[x.k]}</b> · ${ago(x.at)}${x.qi!=null?" · "+t.q[x.qi]:""}`:""}${ps[0]?"<br>"+t.price+": "+ago(ps[0].at):""}</div><span class="ds">${ic("pin")}${dd}</span><div class="pr">${ps.length?ps.slice(0,2).map(p=>`<div class="pb"><small>${fuelName(p.fuel)}</small>${money(p.p)} <span>${t.cur}</span></div>`).join(""):`<div class="pb e">${t.noP}</div>`}</div><span class="ar">${ic("next")}</span></li>`}).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${t.nothing}</li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
 for(const {s,x} of A?[]:V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.k}
 if(st.sel)sheet(st.sel,true);
 }
+// Olov belgili nuqta: yuqorida joyni, rangida holatni bildiradi
+const pinR=(s,x)=>{const z=map?map.getZoom():12;return(z<11?6:z<13?9:z<15?12:15)*(s.id===st.hi?1.3:x.k==="none"?1:1.12)};
+let Pin=null;function pinClass(Lf){const body=new Path2D("M0 0C-3-5-11-12-11-20a11 11 0 0 1 22 0C11-12 3-5 0 0z"),fl=new Path2D("M0-28c.4 3 5 5 5 9.500a5 5 0 0 1-10 0c0-1.800.8-3 1.800-4 .3 1.100.8 1.700 1.400 1.900C-2-23.500-1.200-26.300 0-28z");
+Pin=Lf.CircleMarker.extend({_updateBounds(){const r=this._radius*1.35+3,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r*2.2],[p.x+r,p.y+4])},_containsPoint(p){const r=this._radius+5,c=this._point;return Math.abs(p.x-c.x)<=r&&p.y<=c.y+6&&p.y>=c.y-r*2.5},
+_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11;c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=5;c.shadowOffsetY=2;c.fillStyle=this.options.fillColor;c.fill(body);c.shadowColor="transparent";c.strokeStyle="#fff";c.lineWidth=2;c.stroke(body);c.fillStyle="#fff";c.fill(fl);c.restore()}})}
+// Nuqta bosilganda chiqadigan kichik oyna
+function pop(s){st.hi=s.id;render();const t=T_(),c=st.pos||viewCenter(),ps=FUELS.map(f=>price(s.id,f)).filter(Boolean),p=ps.find(z=>z.fuel===st.fuel)||ps[0],k=dot(s,st.fuel==="all"?{k:"none"}:status(s.id,st.fuel,trust()));
+window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadding:[14,14]}).setLatLng([s.la,s.lo]).setContent(`<button class="pop" data-s="${s.id}"><i style="background:${k}">${ic("flame")}</i><span><b>${esc(sname(s))}</b>${p?fuelName(p.fuel)+": "+money(p.p)+" "+t.cur:t.noP}<br>${km(c[0],c[1],s.la,s.lo).toFixed(1)} km</span>${ic("next")}</button>`).openOn(map);
+const li=document.querySelector("li.st.sel");if(li&&innerWidth>=1000)li.scrollIntoView({block:"nearest"})}
 // Nomlar xaritada: bir-birini yopmaydiganlari chiqadi, yaqinlashtirgan sari ko'payadi.
 const TT=[];let ctx=null;
 function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();
-ctx=ctx||document.createElement("canvas").getContext("2d");ctx.font="700 10.5px Manrope,system-ui,sans-serif";
-const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),box=P.map(o=>[o.c.x-7,o.c.y-7,o.c.x+7,o.c.y+7,o.s.id]);box.push([0,0,52,84,null]);
+ctx=ctx||document.createElement("canvas").getContext("2d");ctx.font="700 10.5px Onest,system-ui,sans-serif";
+const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),z0=pinR({},{k:"none"}),hh=z0*2.9,ww=z0+1,box=P.map(o=>[o.c.x-ww,o.c.y-hh,o.c.x+ww,o.c.y+1,o.s.id]);box.push([0,0,62,106,null]);
 const w8=o=>(o.x.k!=="none"?0:2)+(o.s.n||o.s.b?0:1);P.sort((a,b)=>w8(a)-w8(b));
 for(const o of P){if(TT.length>=150)break;const txt=label(o.s),w=ctx.measureText(txt).width+2,{x,y}=o.c;
-for(const [dir,bx] of[["bottom",[x-w/2,y+8,x+w/2,y+20]],["top",[x-w/2,y-20,x+w/2,y-8]],["right",[x+9,y-6,x+9+w,y+6]],["left",[x-9-w,y-6,x-9,y+6]]]){
+for(const [dir,bx] of[["bottom",[x-w/2,y+2,x+w/2,y+14]],["right",[x+ww+2,y-hh/2-6,x+ww+2+w,y-hh/2+6]],["left",[x-ww-2-w,y-hh/2-6,x-ww-2,y-hh/2+6]]]){
 if(bx[0]<2||bx[1]<2||bx[2]>size.x-2||bx[3]>size.y-2||box.some(z=>z[4]!==o.s.id&&bx[0]<z[2]&&bx[2]>z[0]&&bx[1]<z[3]&&bx[3]>z[1]))continue;
-box.push([...bx,null]);TT.push(window.L.tooltip({permanent:true,direction:dir,offset:dir==="bottom"?[0,8]:dir==="top"?[0,-8]:dir==="right"?[9,0]:[-9,0],className:"lb",opacity:1}).setLatLng([o.s.la,o.s.lo]).setContent(esc(txt)).addTo(map));break}}}
+box.push([...bx,null]);TT.push(window.L.tooltip({permanent:true,direction:dir,offset:dir==="bottom"?[0,2]:dir==="right"?[ww+2,-hh/2]:[-ww-2,-hh/2],className:"lb",opacity:1}).setLatLng([o.s.la,o.s.lo]).setContent(esc(txt)).addTo(map));break}}}
 
 function lastFuel(s){let b=null;for(const r of st.reports)if(r.sid===s.id&&(!b||r.at>b.at))b=r;return b?b.fuel:s.f[0]||"ai92"}
 function sheet(id,keep){
@@ -328,12 +337,12 @@ $("#pin").value="";haptic("success");save("prices",{id:nid("p"),sid,fuel:st.sf,p
 const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});
-document.addEventListener("click",e=>{const t=e.target.closest("[data-lang],[data-tab],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
+document.addEventListener("click",e=>{if(e.target.closest("[data-fav]"))return;const t=e.target.closest("[data-lang],[data-top],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
 if(t.dataset.lang){st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();render();if(BK.onLang)BK.onLang()}
-else if(t.dataset.tab){const z=SECTIONS.find(x=>x[0]===t.dataset.tab);if(z&&!z[1])toast(T_().sec[z[0]]+" "+T_().soonT)}
+else if(t.dataset.top){if(BK.go)BK.go(t.dataset.top)}
 else if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
 else if(t.dataset.sf){st.sf=t.dataset.sf;const i=$("#pin");if(i)i.value="";sheet(st.sel,true)}
-else if(t.dataset.s){sheet(t.dataset.s)}
+else if(t.dataset.s){st.hi=t.dataset.s;if(map)map.closePopup();render();sheet(t.dataset.s)}
 else if(t.hasAttribute("data-close")){closeSheet()}
 else if(t.dataset.r){report(t.dataset.r,+t.dataset.q)}
 else if(t.hasAttribute("data-sub")){if(blocked())return;const k=st.sel+"|"+st.sf;st.subs[k]=!st.subs[k];if(cloud)cloud.watch(st.sel,st.sf,st.subs[k]);LS.set("bk_subs",st.subs);sheet(st.sel,true)}
@@ -343,7 +352,7 @@ else if(t.hasAttribute("data-retry")){loadStations()}
 else if(t.id==="sort"){st.sort=st.sort==="cheap"?"near":"cheap";LS.set("bk_sort",st.sort);render()}
 else if(t.id==="loc"){locate()}});
 function locate(){const bad=()=>toast(T_().noLoc),tg=window.Telegram&&window.Telegram.WebApp;
-const got=(la,lo)=>{st.pos=[la,lo];if(map){if(meMarker)meMarker.remove();meMarker=window.L.circleMarker(st.pos,{radius:9,color:"#fff",weight:3,fillColor:"#0f6bff",fillOpacity:1}).addTo(map);const near=S.filter(s=>st.fuel==="all"||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
+const got=(la,lo)=>{st.pos=[la,lo];if(map){if(meMarker)meMarker.remove();meMarker=window.L.marker(st.pos,{interactive:false,icon:window.L.divIcon({className:"",iconSize:[46,46],html:'<div class="mepin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></div>'})}).addTo(map);const near=S.filter(s=>st.fuel==="all"||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
 if(near.length)map.fitBounds([st.pos,...near.map(x=>[x[1].la,x[1].lo])],{padding:[30,30],maxZoom:15,animate:false});else map.setView(st.pos,14,{animate:false})}render()};
 const geo=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>got(p.coords.latitude,p.coords.longitude),bad,{timeout:8000,enableHighAccuracy:true}):bad();
 const m=tg&&tg.initData&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;if(!m)return geo();
@@ -351,15 +360,18 @@ const go=()=>m.getLocation(l=>l?got(l.latitude,l.longitude):geo());m.isInited?go
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&st.sel)closeSheet();if(e.key==="Enter"&&e.target.matches("li.st"))sheet(e.target.dataset.s)});
 $("#dist").addEventListener("change",e=>{const v=e.target.value,z=DIST.find(x=>x[0]===v),c=CITIES.find(x=>x[0]===v);if(z)goTo(z[1],z[2],14);else if(c)goTo(c[1],c[2],12)});
 
+let fh;$("#find").addEventListener("input",e=>{clearTimeout(fh);fh=setTimeout(()=>{st.find=e.target.value;render()},200)});
+$("#find").addEventListener("keydown",e=>{if(e.key!=="Enter")return;clearTimeout(fh);st.find=e.target.value;render();e.target.blur();const f=document.querySelector("li.st");if(f&&st.find.trim()&&map){const s=SI.get(f.dataset.s);map.setView([s.la,s.lo],15);pop(s)}});
+$("#rad").addEventListener("change",e=>{st.rad=+e.target.value;if(st.rad&&!st.pos)locate();render()});
 // ---- Xarita (Leaflet + OpenStreetMap) ----
 function initMap(){const Lf=window.L;if(!Lf||!Lf.map)return;
-map=Lf.map("map",{preferCanvas:true,zoomControl:true,attributionControl:true}).setView(CENTER,12);
+pinClass(Lf);map=Lf.map("map",{preferCanvas:true,zoomControl:true,attributionControl:true}).setView(CENTER,12);
 const tiles=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
 let tileErr=0;tiles.on("tileerror",()=>{if(++tileErr===4)toast(T_().mapOff)});
 layer=Lf.layerGroup().addTo(map);
 let h;map.on("moveend",()=>{clearTimeout(h);h=setTimeout(render,120)})}
 function setStations(rows){S=rows.map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3],f:(r[4]||[]).filter(f=>FUELS.includes(f)),b:r[5]||"",a:r[6]||"",c:r[7]||""}));SI.clear();for(const s of S)SI.set(s.id,s);
-if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=window.L.circleMarker([s.la,s.lo],{radius:8,color:"#fff",weight:2,fillColor:COL.none,fillOpacity:.95});m.on("click",()=>sheet(s.id));MK.set(s.id,m)}}
+if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=new Pin([s.la,s.lo],{radius:9,fillColor:COL.none});m.on("click",()=>pop(s));MK.set(s.id,m)}}
 st.load="ok";render()}
 async function loadStations(){st.load="loading";render();
 try{const r=await fetch("/api/stations");if(r.ok){const j=await r.json();if(j&&j.s&&j.s.length){setStations(j.s);return}}}catch(e){}
@@ -373,7 +385,8 @@ const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS
 if(u&&!LS.get("bk_lang",null)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
 window.addEventListener("load",tgInit);
 // cabinet.js uchun ko'prik
-const BK=window.BK={st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
+const statsData=()=>FUELS.map(f=>{const by=new Map();for(const p of st.prices)if(p.fuel===f&&(!by.has(p.sid)||by.get(p.sid).at<p.at))by.set(p.sid,p);const a=[...by.values()].filter(p=>SI.has(p.sid)).sort((x,y)=>x.p-y.p);return a.length?{f,n:a.length,med:a[Math.floor((a.length-1)/2)].p,lo:a[0].p,hi:a[a.length-1].p,best:a.slice(0,3)}:null}).filter(Boolean);
+const BK=window.BK={stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
 staticText();initMap();render();loadStations();setInterval(render,60000);
 function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
