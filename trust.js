@@ -1,0 +1,54 @@
+// Ma'lumotga qachon ishonamiz: sayt ham, server ham, bot ham shu bitta fayldan foydalanadi.
+// - shoxobchada turib yozilgan (geo) -> darhol ishonchli
+// - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
+// - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
+globalThis.BKT = (() => {
+  const HOUR = 36e5, TTL = 14 * 24 * HOUR;
+  let sig = [], memo = new Map();
+  /** id -> {v: "ok"|"wait"|"gone", ok, bad} */
+  function all(d) {
+    const s = [d.reports, d.prices, d.confirms, d.reports.length, d.prices.length, d.confirms.length];
+    if (s.every((x, i) => x === sig[i])) return memo;
+    const votes = new Map(), twins = new Map(), key = p => p.sid + "|" + p.fuel + "|" + p.p;
+    for (const c of d.confirms) { if (!votes.has(c.rid)) votes.set(c.rid, new Map()); votes.get(c.rid).set(c.uid, [c.ok, c.w || 1]); }
+    for (const p of d.prices) { const k = key(p); if (!twins.has(k)) twins.set(k, []); twins.get(k).push(p); }
+    const judge = e => {
+      const m = new Map(votes.get(e.id));
+      if (e.p) for (const p of twins.get(key(e))) if (!m.has(p.uid)) m.set(p.uid, [true, p.geo ? 2 : 1]); // boshqa odam ham shu narxni yozgan
+      m.delete(e.uid);
+      let ok = 0, bad = 0, w = 0;
+      for (const [yes, n] of m.values()) if (yes) { ok++; w += n; } else bad++;
+      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || w >= 2 ? "ok" : "wait", ok, bad };
+    };
+    memo = new Map([...d.reports, ...d.prices].map(e => [e.id, judge(e)])); sig = s;
+    return memo;
+  }
+  const of = (d, e) => all(d).get(e.id) || { v: "wait", ok: 0, bad: 0 };
+  /** Hozir bormi: yangi xabarlar ko'proq hisoblanadi, 1 soat ichida ishonchlisi bo'lsa faqat ishonchlilar qaraladi. */
+  function status(d, sid, fuel, now = Date.now()) {
+    let rs = d.reports.filter(r => r.sid === sid && r.fuel === fuel && now - r.at <= 3 * HOUR && r.at - now < 3e5 && of(d, r).v !== "gone");
+    const sure = rs.filter(r => of(d, r).v === "ok");
+    if (sure.some(r => now - r.at <= HOUR)) rs = sure;
+    if (!rs.length) return { k: "none", at: null, qi: null, v: null };
+    let yes = 0, no = 0, last = rs[0]; const q = [0, 0, 0];
+    for (const r of rs) {
+      const w = 0.5 ** ((now - r.at) / 18e5) * (of(d, r).v === "ok" ? 1 : 0.5) * (1 + Math.min(4, of(d, r).ok) / 2) / (1 + of(d, r).bad);
+      if (r.s === "bor") { yes += w; if (r.q >= 0 && r.q <= 2 && r.q !== null) q[r.q] += w; } else no += w;
+      if (r.at > last.at) last = r;
+    }
+    const top = Math.max(...q), qi = top > 0 ? q.indexOf(top) : null;
+    let k = yes >= no ? "go" : "no";
+    if (k === "go" && qi === 2) k = "wait";
+    const won = rs.filter(r => (r.s === "bor") === (k !== "no")), v = won.some(r => of(d, r).v === "ok") ? "ok" : "wait";
+    if (now - last.at > HOUR) k = "old";
+    return { k, at: last.at, qi: k === "no" || k === "old" && no > yes ? null : qi, v };
+  }
+  /** Eng oxirgi ishonchli narx; undan keyin yozilgan, hali tasdiqlanmagani `next` da turadi. */
+  function price(d, sid, fuel, now = Date.now()) {
+    const a = d.prices.filter(p => p.sid === sid && p.fuel === fuel && now - p.at < TTL && of(d, p).v !== "gone").sort((x, y) => y.at - x.at);
+    if (!a.length) return null;
+    const full = p => ({ ...p, ...of(d, p) }), i = a.findIndex(p => of(d, p).v === "ok"), m = a[Math.max(i, 0)];
+    return { ...full(m), next: i > 0 && a[0].p !== m.p ? full(a[0]) : null };
+  }
+  return { of, status, price };
+})();

@@ -25,6 +25,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `cars.js`: mashina markalari va modellari ro'yxati
 - `lib/push.js`, `sw.js`: saytdagi va telefondagi bildirishnomalar (Web Push, kalit bazada o'zi yaratiladi)
 - `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
+- `trust.js` (sayt, server va bot): yozilgan narx va holatga qachon ishonish qoidalari (300 m ichida yozilgan, tasdiqlar, "noto'g'ri" ovozlari)
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4), tashqi saytdan olinmaydi

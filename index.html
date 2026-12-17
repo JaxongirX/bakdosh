@@ -107,6 +107,8 @@ li.st.sel{border-color:var(--brand);background:light-dark(#fff8f3,#2a1f1a)}.pb{b
 @media(max-width:379px){.top{gap:3px}.rt{gap:2px}.logo{width:26px;height:32px}h1{font-size:17px}.ava{width:36px;height:36px}.lang{padding:2px;gap:1px}.lang button{min-width:26px;padding-inline:2px}.lb2{gap:2px}.lb2 .btn{padding:0 8px;font-size:14px}.fvb{font-size:13px}#nav{padding-inline:2px!important}}
 @media(min-width:1000px){.hero{width:min(72%,1300px);height:390px;background-position:right top;background-size:cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 80%,transparent);mask-image:linear-gradient(90deg,transparent,#000 22%),linear-gradient(#000 80%,transparent)}.ht{padding:16px 0 30px}.ht h2 span{display:block;max-width:15em}.ht h2{font-size:clamp(28px,2.700vw,40px);line-height:1.08}.ht p{max-width:none}.tnav button{min-height:48px}.tnav button[aria-current]{background:var(--g2);color:#fff}.tnav button+button:before{content:"";position:absolute;left:-2px;top:12px;bottom:12px;width:1px;background:var(--line)}#fuels .chip:first-child{min-width:230px;justify-content:center}}
 @media(min-width:1000px) and (max-width:1299px){.tnav button{padding:0 10px;font-size:14px;gap:6px}.tnav svg{width:20px;height:20px}.tnav{padding:6px}.brand .sub{display:none}.brand{flex:none;gap:8px}.logo{width:34px;height:42px}h1{font-size:22px}.tnav svg{display:none}.rt{gap:6px}.ib{width:40px;height:40px}}
+.un{color:light-dark(#9a5200,#ffb45c);font-weight:600}.sure{color:light-dark(#0a7a2c,#5fdc95);font-weight:600}.pb.uv{background:light-dark(#eef0f5,#262c38)}.pb.uv small{color:light-dark(#9a5200,#ffb45c)}
+.vq{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px;font-size:15px}.vq .ok{margin:0}.nx{margin-top:12px;padding:12px;border:1px dashed var(--brand);border-radius:14px}.nx>span{font-weight:600;font-size:14px}.nx .big{font-size:20px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png">
 </head>
@@ -137,6 +139,7 @@ li.st.sel{border-color:var(--brand);background:light-dark(#fff8f3,#2a1f1a)}.pb{b
 <div id="toast" role="status"></div>
 <script src="vendor/leaflet.js"></script>
 <script src="i18n.js"></script>
+<script src="trust.js"></script>
 <script src="osm.js"></script>
 <script>
 {
@@ -150,10 +153,10 @@ st:{go:"Bor",wait:"Navbat katta",no:"Yo'q",old:"Eski xabar",none:"Noma'lum"},leg
 ago:["hozirgina",m=>m+" daqiqa oldin",h=>h+" soat oldin",d=>d+" kun oldin"],q:["navbat yo'q","navbat o'rtacha","navbat katta"],
 nobody:"Hali hech kim yozmagan",cur:"so'm",per:"/",avail:"Hozir bormi?",tapRep:"Bir tugmani bosing",
 r0:"Bor",r0s:"navbat yo'q",r1:"Bor",r1s:"navbat o'rtacha",r2:"Bor",r2s:"navbat katta",r3:"Yo'q",r3s:"tugagan",
-price:"Narx",noPrice:"Narx hali yozilmagan",newPrice:"Yangi narx",save:"Saqlash",confirmPrice:"Narx to'g'ri",confirmed:n=>n?"✓ "+n+" kishi tasdiqladi":"Hali tasdiqlanmagan",
+price:"Narx",noPrice:"Narx hali yozilmagan",newPrice:"Yangi narx",save:"Saqlash",
 priceBad:"Narxni so'mda yozing, masalan 5900",priceThanks:"Rahmat! Narx yangilandi, +5 ball",
 route:"Yo'l",alertOn:"Kuzatilmoqda ✓",alertOff:"Kelsa xabar ber",appeared:"paydo bo'ldi",
-recent:"Oxirgi xabarlar",none:"Hozircha xabar yo'q.",trust:"ishonch",right:"To'g'ri",wrong:"Noto'g'ri",you:"siz",rated:"baholadingiz",noGeo:"joyi tekshirilmagan",
+recent:"Oxirgi xabarlar",none:"Hozircha xabar yo'q.",right:"To'g'ri",wrong:"Noto'g'ri",you:"siz",rated:"baholadingiz",onS:"📍 Joyida yozilgan",cfm:"✓ Tasdiqlangan",sure:"Ishonchli",unv:"Tasdiqlanmagan",nxt:"Yangi narx yozilgan",vq:"Shu to'g'rimi?",tOn:"Rahmat! Joyida yozildi, darhol ishonchli",tOff:"Saqlandi. Joyingiz aniqlanmadi yoki uzoqdasiz: boshqalar tasdiqlaguncha \"Tasdiqlanmagan\" turadi",chk:"Joylashuv tekshirilmoqda…",rule:"Shoxobchadan 300 m ichida yozilsa, darhol ishonchli. Uzoqdan yozilgani 2 kishi yoki joyida turgan 1 kishi tasdiqlaguncha \"Tasdiqlanmagan\" turadi. 2 kishi noto'g'ri desa, olib tashlanadi.",
 limit:"Bitta shoxobchaga 10 daqiqada bir marta yozish mumkin",far:"Shoxobchadan uzoqdasiz, xabaringiz kamroq hisoblanadi",thanks:"Rahmat! +10 ball",thanks2:"Rahmat! +2 ball",
 noLoc:"Joylashuvni olib bo'lmadi, tumanni tanlang",you2:"Siz",close:"Yopish",districtOf:d=>d+" tumani",
 note:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" hozircha ilova ochiq turganda ishlaydi.",
@@ -170,10 +173,10 @@ st:{go:"Есть",wait:"Большая очередь",no:"Нет",old:"Уста
 ago:["только что",m=>m+" мин назад",h=>h+" ч назад",d=>d+" дн назад"],q:["без очереди","средняя очередь","большая очередь"],
 nobody:"Пока никто не отметил",cur:"сум",per:"/",avail:"Есть сейчас?",tapRep:"Нажмите одну кнопку",
 r0:"Есть",r0s:"без очереди",r1:"Есть",r1s:"средняя очередь",r2:"Есть",r2s:"большая очередь",r3:"Нет",r3s:"закончилось",
-price:"Цена",noPrice:"Цену ещё не указали",newPrice:"Новая цена",save:"Сохранить",confirmPrice:"Цена верная",confirmed:n=>n?"✓ подтвердили: "+n:"Ещё не подтверждено",
+price:"Цена",noPrice:"Цену ещё не указали",newPrice:"Новая цена",save:"Сохранить",
 priceBad:"Укажите цену в сумах, например 5900",priceThanks:"Спасибо! Цена обновлена, +5 баллов",
 route:"Маршрут",alertOn:"Отслеживаю ✓",alertOff:"Сообщить, когда появится",appeared:"появилось",
-recent:"Последние отметки",none:"Пока отметок нет.",trust:"доверие",right:"Верно",wrong:"Неверно",you:"вы",rated:"вы оценили",noGeo:"место не проверено",
+recent:"Последние отметки",none:"Пока отметок нет.",right:"Верно",wrong:"Неверно",you:"вы",rated:"вы оценили",onS:"📍 Записано на месте",cfm:"✓ Подтверждено",sure:"Надёжно",unv:"Не подтверждено",nxt:"Указана новая цена",vq:"Это верно?",tOn:"Спасибо! Записано на месте, сразу надёжно",tOff:"Сохранено. Вы далеко или место не определено: пока другие не подтвердят, будет «Не подтверждено»",chk:"Проверяем местоположение…",rule:"Запись в пределах 300 м от заправки сразу надёжна. Запись издалека остаётся «Не подтверждено», пока её не подтвердят 2 человека или 1 на месте. Если 2 человека скажут «Неверно», она исчезнет.",
 limit:"Отмечать одну заправку можно раз в 10 минут",far:"Вы далеко от заправки, отметка учитывается слабее",thanks:"Спасибо! +10 баллов",thanks2:"Спасибо! +2 балла",
 noLoc:"Не удалось определить место, выберите район",you2:"Вы",close:"Закрыть",districtOf:d=>d+" район",
 note:"Отметка +10, цена +5, проверка +2 балла. «Сообщить» пока работает, пока приложение открыто.",
@@ -190,10 +193,10 @@ st:{go:"Available",wait:"Long queue",no:"None",old:"Outdated",none:"Unknown"},le
 ago:["just now",m=>m+" min ago",h=>h+" h ago",d=>d+" d ago"],q:["no queue","some queue","long queue"],
 nobody:"No reports yet",cur:"UZS",per:"/",avail:"Available now?",tapRep:"Tap one button",
 r0:"Yes",r0s:"no queue",r1:"Yes",r1s:"some queue",r2:"Yes",r2s:"long queue",r3:"No",r3s:"sold out",
-price:"Price",noPrice:"No price yet",newPrice:"New price",save:"Save",confirmPrice:"Price is right",confirmed:n=>n?"✓ confirmed by "+n:"Not confirmed yet",
+price:"Price",noPrice:"No price yet",newPrice:"New price",save:"Save",
 priceBad:"Enter the price in UZS, e.g. 5900",priceThanks:"Thanks! Price updated, +5 points",
 route:"Directions",alertOn:"Watching ✓",alertOff:"Tell me when it's back",appeared:"is available",
-recent:"Latest reports",none:"No reports yet.",trust:"trust",right:"Correct",wrong:"Wrong",you:"you",rated:"rated",noGeo:"location not checked",
+recent:"Latest reports",none:"No reports yet.",right:"Correct",wrong:"Wrong",you:"you",rated:"rated",onS:"📍 Reported on site",cfm:"✓ Confirmed",sure:"Trusted",unv:"Unconfirmed",nxt:"A new price was reported",vq:"Is this right?",tOn:"Thanks! Reported on site, trusted right away",tOff:"Saved. You are far away or your location is unknown, so it stays \"Unconfirmed\" until others confirm it",chk:"Checking your location…",rule:"A report made within 300 m of the station is trusted right away. One made from afar stays \"Unconfirmed\" until 2 people, or 1 person at the station, confirm it. If 2 people say it is wrong, it is removed.",
 limit:"You can report a station once every 10 minutes",far:"You're far from the station, your report counts less",thanks:"Thanks! +10 points",thanks2:"Thanks! +2 points",
 noLoc:"Couldn't get your location, choose a district",you2:"You",close:"Close",districtOf:d=>d+" district",
 note:"Report +10, price +5, check +2 points. \"Tell me\" works only while the app is open for now.",
@@ -232,21 +235,15 @@ const label=s=>{const x=s.n||s.b||(s.f.includes("metan")?fuelName("metan"):s.f.i
 // Ma'lum turlar oldinda, lekin haydovchi boshqasini ham yoza oladi (OpenStreetMap to'liq emas).
 const sfuels=s=>isEv(s)?["ev"]:[...s.f,...FUELS.filter(f=>!s.f.includes(f))];
 // Haydovchilar yozgan turlar: "Bor" xabari yoki narx
-function told(){const m=new Map(),add=(a,f)=>{if(!m.has(a))m.set(a,new Set());m.get(a).add(f)};for(const r of st.reports)if(r.s==="bor")add(r.sid,r.fuel);for(const p of st.prices)add(p.sid,p.fuel);return m}
+function told(){const m=new Map(),add=(a,f)=>{if(!m.has(a))m.set(a,new Set());m.get(a).add(f)};const on=e=>BKT.of(st,e).v!=="gone";for(const r of st.reports)if(r.s==="bor"&&on(r))add(r.sid,r.fuel);for(const p of st.prices)if(on(p))add(p.sid,p.fuel);return m}
 const haptic=k=>{try{window.Telegram.WebApp.HapticFeedback.notificationOccurred(k)}catch(e){}};
 const COL={go:"#18a858",wait:"#e6b400",no:"#dc2f3f",old:"#7c8794",none:"#ff6a13"},KIND={metan:"#0b9e8e",propan:"#1893e6",ev:"#5b45f0"},CH={metan:["#12a150","flame"],propan:["#1893e6","tank"],ev:["#5b45f0","bolt"],ai80:["#f59e0b","pump"],ai92:["#e11d2e","pump"],ai95:["#9b1fe8","pump"],diesel:["currentColor","pump"]};
 const dot=(s,x)=>x.k!=="none"?COL[x.k]:st.fuel!=="all"?(KIND[st.fuel]||COL.none):s.f.includes("metan")?KIND.metan:s.f.includes("propan")?KIND.propan:isEv(s)?KIND.ev:COL.none;
 
-function trust(){const by=new Map(st.reports.map(r=>[r.id,r])),t={};for(const c of st.confirms){const r=by.get(c.rid);if(!r||c.uid===r.uid)continue;t[r.uid]=(t[r.uid]||0)+(c.ok?0.5:-1)}return u=>Math.max(0.2,Math.min(3,1+(t[u]||0)))}
-function status(sid,fuel,T){const now=Date.now();let yes=0,no=0,last=null;const q=[0,0,0];
-for(const r of st.reports){if(r.sid!==sid||r.fuel!==fuel)continue;const age=(now-r.at)/6e4;if(age>180||age<-5)continue;const w=T(r.uid)*Math.pow(0.5,age/30)*(r.geo?1:0.6);if(r.s==="bor"){yes+=w;if(r.q>=0&&r.q<=2)q[r.q]+=w}else no+=w;if(!last||r.at>last.at)last=r}
-if(!last)return{k:"none",at:null};
-const m=(now-last.at)/6e4;let k=yes>=no?"go":"no";const mq=Math.max(...q),qi=mq>0?q.indexOf(mq):null;
-if(k==="go"&&qi===2)k="wait";if(m>60)k="old";
-return{k,at:last.at,qi:k==="no"?null:qi}}
-// Narx: shu shoxobcha va yoqilg'i uchun 14 kun ichidagi eng oxirgi narx xabari.
-function price(sid,fuel){let best=null;const cut=Date.now()-14*864e5;for(const p of st.prices){if(p.sid!==sid||p.fuel!==fuel||p.at<cut)continue;if(!best||p.at>best.at)best=p}
-if(!best)return null;const ok=st.confirms.filter(c=>c.rid===best.id&&c.ok&&c.uid!==best.uid).length;return{...best,ok}}
+// Ishonch qoidalari trust.js da, server va bot bilan bitta.
+const status=(sid,fuel)=>BKT.status(st,sid,fuel),price=(sid,fuel)=>BKT.price(st,sid,fuel);
+const vb=e=>{const t=T_();return e.v!=="ok"?`<b class="un">${t.unv}${e.ok?" · ✓"+e.ok:""}</b>`:`<b class="sure">${e.geo?t.onS:t.cfm}${e.ok?" · ✓"+e.ok:""}</b>`};
+const ask=e=>{const t=T_();return e&&e.uid!==st.uid&&!st.confirms.some(c=>c.rid===e.id&&c.uid===st.uid)?`<div class="vq">${t.vq} <button class="ok" data-c="${esc(e.id)}" data-ok="1">✓ ${t.right}</button><button class="ok" data-c="${esc(e.id)}" data-ok="0">✗ ${t.wrong}</button></div>`:""};
 function myPoints(){if(cloud)return cloud.points;return st.reports.filter(r=>r.uid===st.uid).length*10+st.prices.filter(p=>p.uid===st.uid).length*5+st.confirms.filter(c=>c.uid===st.uid).length*2}
 const fuelName=f=>T_().fuel[f][0],unit=f=>T_().fuel[f][1];
 const priceHTML=p=>p?`${money(p.p)} <small>${T_().cur}${T_().per}${unit(p.fuel)}</small>`:`<small>${T_().noPrice}</small>`;
@@ -268,7 +265,7 @@ $("#legend").innerHTML=i(COL.go,f==="ev"?stx("go",f):t.st.go)+i(COL.wait,t.st.wa
 function viewCenter(){if(map){const c=map.getCenter();return[c.lat,c.lng]}return st.pos||CENTER}
 function inView(s){if(!map)return true;return map.getBounds().contains([s.la,s.lo])}
 function render(){
-const t=T_(),T=trust();
+const t=T_();
 legend();
 $("#fuels").innerHTML=`<button class="chip" data-f="all" aria-pressed="${st.fuel==="all"}">${ic("flame")}<span>${t.allF}</span></button>`+FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}"><i${CH[f][1]==="pump"||CH[f][1]==="tank"?"":" class=f"} style="color:${CH[f][0]}">${ic(CH[f][1])}</i><span>${fuelName(f)}<small>${t.cs[FUELS.indexOf(f)]}</small></span></button>`).join("");
 $("#fvn").innerHTML=`${ic("star")}<span>${t.top[3]}</span> (${BK.favN?BK.favN():0})`;$("#sort").textContent=(st.sort==="cheap"?"↓ ":"⇅ ")+(st.sort==="cheap"?t.sortCheap:t.sortNear);$("#sort").setAttribute("aria-pressed",st.sort==="cheap");$("#sort").disabled=st.fuel==="all";
@@ -278,7 +275,7 @@ const A=st.fuel==="all",by=told(),has=s=>A||s.f.includes(st.fuel)||!!(by.get(s.i
 const Q=st.find.trim().toLowerCase(),hit=s=>(sname(s)+" "+s.n+" "+s.b+" "+s.a+" "+s.c).toLowerCase().includes(Q);
 const all=S.filter(s=>has(s)&&(!Q||hit(s))&&(!st.rad||km(ref[0],ref[1],s.la,s.lo)<=st.rad));
 // "Hammasi"da eng yangi xabar qaysi yoqilg'iga tegishli bo'lsa, o'sha ko'rsatiladi
-const stat=s=>{if(!A)return{...status(s.id,st.fuel,T),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f,T);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
+const stat=s=>{if(!A)return{...status(s.id,st.fuel),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
 const act=new Set(st.reports.map(r=>r.sid));
 if(layer){const show=new Set(all.map(s=>s.id));for(const s of S){const m=MK.get(s.id);if(!show.has(s.id)){if(layer.hasLayer(m))layer.removeLayer(m);continue}
 const x=stat(s);m.setStyle({fillColor:dot(s,x),radius:pinR(s,x)});if(!layer.hasLayer(m))layer.addLayer(m)}}
@@ -286,12 +283,12 @@ const prices=s=>(A?FUELS:[st.fuel]).map(f=>price(s.id,f)).filter(Boolean);
 let V=(Q?all:all.filter(inView)).map(s=>{const ps=prices(s);return{s,x:stat(s),ps,p:ps[0]||null,d:km(ref[0],ref[1],s.la,s.lo)}});
 labels(Q?V.filter(v=>inView(v.s)):V);
 const rank={go:0,wait:1,old:2,none:3,no:4};
-V.sort((a,b)=>{if(st.sort==="cheap"&&!A){const pa=a.p?a.p.p:1e9,pb=b.p?b.p.p:1e9;if(pa!==pb)return pa-pb}return a.d-b.d||rank[a.x.k]-rank[b.x.k]});
+V.sort((a,b)=>{if(st.sort==="cheap"&&!A){const pz=v=>v.p?v.p.p+(v.p.v==="ok"?0:1e7):1e9,pa=pz(a),pb=pz(b);if(pa!==pb)return pa-pb}return a.d-b.d||rank[a.x.k]-rank[b.x.k]});
 const total=V.length;V=V.slice(0,60);
 $("#count").textContent=Q?t.found(total):t.inView(total);const unk=A||Q?0:S.filter(s=>!s.f.length&&!has(s)&&inView(s)).length;
 $("#list").innerHTML=V.map(({s,x,ps,d})=>{const fav=BK.isFav&&BK.isFav(s.id),sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "),dd=d.toFixed(1)+" km",pl=s.pl?"<br>🔌 "+esc(s.pl):"";
-return`<li class="st${s.id===st.hi?" sel":""}" tabindex="0" data-s="${s.id}"><span class="th">${thumb(s)}</span><div class="nm"><button class="ht2" data-fav="${s.id}" aria-pressed="${!!fav}" aria-label="${t.top[3]}">${ic("heart")}</button><b>${esc(sname(s))}</b></div><div class="meta"><span class="dm">${dd} · </span>${esc(sub||(s.f.length?s.f.map(fuelName).join(", "):t.unknownFuel))}${pl}${x.at?`<br><i class="b ${x.k}"></i><b class="t${x.k}">${A?fuelName(x.f)+": ":""}${stx(x.k,x.f)}</b> · ${ago(x.at)}${x.qi!=null?" · "+t.q[x.qi]:""}`:""}${ps[0]?"<br>"+t.price+": "+ago(ps[0].at):""}</div><span class="ds">${ic("pin")}${dd}</span><div class="pr">${ps.length?ps.slice(0,2).map(p=>`<div class="pb"><small>${fuelName(p.fuel)}</small>${money(p.p)} <span>${t.cur}</span></div>`).join(""):`<div class="pb e">${t.noP}</div>`}</div><span class="ar">${ic("next")}</span></li>`}).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${t.nothing}</li>`)+(Q&&total?"":`<li class="msg">${st.fuel==="ev"?t.evQ:t.addQ}<br><button class="btn" data-top="add">+ ${t.addP}</button></li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
-for(const {s,x} of A?[]:V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.k}
+return`<li class="st${s.id===st.hi?" sel":""}" tabindex="0" data-s="${s.id}"><span class="th">${thumb(s)}</span><div class="nm"><button class="ht2" data-fav="${s.id}" aria-pressed="${!!fav}" aria-label="${t.top[3]}">${ic("heart")}</button><b>${esc(sname(s))}</b></div><div class="meta"><span class="dm">${dd} · </span>${esc(sub||(s.f.length?s.f.map(fuelName).join(", "):t.unknownFuel))}${pl}${x.at?`<br><i class="b ${x.k}"></i><b class="t${x.k}">${A?fuelName(x.f)+": ":""}${stx(x.k,x.f)}</b> · ${ago(x.at)}${x.qi!=null?" · "+t.q[x.qi]:""}${x.v==="ok"?"":" · "+t.unv}`:""}${ps[0]?"<br>"+t.price+": "+ago(ps[0].at)+(ps[0].v==="ok"?"":" · "+t.unv):""}</div><span class="ds">${ic("pin")}${dd}</span><div class="pr">${ps.length?ps.slice(0,2).map(p=>`<div class="pb${p.v==="ok"?"":" uv"}"${p.v==="ok"?"":` title="${t.unv}"`}><small>${fuelName(p.fuel)}${p.v==="ok"?"":" ?"}</small>${money(p.p)} <span>${t.cur}</span></div>`).join(""):`<div class="pb e">${t.noP}</div>`}</div><span class="ar">${ic("next")}</span></li>`}).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${t.nothing}</li>`)+(Q&&total?"":`<li class="msg">${st.fuel==="ev"?t.evQ:t.addQ}<br><button class="btn" data-top="add">+ ${t.addP}</button></li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
+for(const {s,x} of A?[]:V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&x.v==="ok"&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.v==="ok"?x.k:"none"}
 if(st.sel)sheet(st.sel,true);
 }
 // Olov belgili nuqta: yuqorida joyni, rangida holatni bildiradi
@@ -300,8 +297,8 @@ let Pin=null;function pinClass(Lf){const bo=new Path2D("M2-28.500-5.500-18.500H-
 Pin=Lf.CircleMarker.extend({_updateBounds(){const r=this._radius*1.35+3,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r*2.2],[p.x+r,p.y+4])},_containsPoint(p){const r=this._radius+5,c=this._point;return Math.abs(p.x-c.x)<=r&&p.y<=c.y+6&&p.y>=c.y-r*2.5},
 _updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11;c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=5;c.shadowOffsetY=2;c.fillStyle=this.options.fillColor;c.fill(body);c.shadowColor="transparent";c.strokeStyle="#fff";c.lineWidth=2;c.stroke(body);c.fillStyle="#fff";c.fill(this.options.ev?bo:fl);c.restore()}})}
 // Nuqta bosilganda chiqadigan kichik oyna
-function pop(s){st.hi=s.id;render();const t=T_(),c=st.pos||viewCenter(),ps=FUELS.map(f=>price(s.id,f)).filter(Boolean),p=ps.find(z=>z.fuel===st.fuel)||ps[0],k=dot(s,st.fuel==="all"?{k:"none"}:status(s.id,st.fuel,trust()));
-window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadding:[14,14]}).setLatLng([s.la,s.lo]).setContent(`<button class="pop" data-s="${s.id}"><i class="th"><i class="kb2" style="background:${k}">${ic(isEv(s)?"bolt":"flame")}</i></i><span><b>${esc(sname(s))}</b>${p?`<b class="pp">${fuelName(p.fuel)} · ${money(p.p)} ${t.cur}</b>`:t.noP+"<br>"}${ic("pin")}${km(c[0],c[1],s.la,s.lo).toFixed(1)} km</span>${ic("next")}</button>`).openOn(map);
+function pop(s){st.hi=s.id;render();const t=T_(),c=st.pos||viewCenter(),ps=FUELS.map(f=>price(s.id,f)).filter(Boolean),p=ps.find(z=>z.fuel===st.fuel)||ps[0],k=dot(s,st.fuel==="all"?{k:"none"}:status(s.id,st.fuel));
+window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadding:[14,14]}).setLatLng([s.la,s.lo]).setContent(`<button class="pop" data-s="${s.id}"><i class="th"><i class="kb2" style="background:${k}">${ic(isEv(s)?"bolt":"flame")}</i></i><span><b>${esc(sname(s))}</b>${p?`<b class="pp">${fuelName(p.fuel)} · ${money(p.p)} ${t.cur}</b>${p.v==="ok"?"":`<small class="un">${t.unv}</small><br>`}`:t.noP+"<br>"}${ic("pin")}${km(c[0],c[1],s.la,s.lo).toFixed(1)} km</span>${ic("next")}</button>`).openOn(map);
 const li=document.querySelector("li.st.sel");if(li&&innerWidth>=1000)li.scrollIntoView({block:"nearest"})}
 // Nomlar xaritada: bir-birini yopmaydiganlari chiqadi, yaqinlashtirgan sari ko'payadi.
 const TT=[];let ctx=null;
@@ -316,24 +313,21 @@ box.push([...bx,null]);TT.push(window.L.tooltip({permanent:true,direction:dir,of
 
 function lastFuel(s){let b=null;for(const r of st.reports)if(r.sid===s.id&&(!b||r.at>b.at))b=r;return b?b.fuel:s.f[0]||"ai92"}
 function sheet(id,keep){
-const s=SI.get(id);if(!s)return;st.sel=id;const t=T_(),T=trust();
+const s=SI.get(id);if(!s)return;st.sel=id;const t=T_();
 if(!keep||!st.sf)st.sf=st.fuel!=="all"?st.fuel:lastFuel(s);
-const x=status(id,st.sf,T),p=price(id,st.sf),key=id+"|"+st.sf;
-const rs=st.reports.filter(r=>r.sid===id&&r.fuel===st.sf).sort((a,b)=>b.at-a.at).slice(0,5);
-const cf=rid=>st.confirms.filter(c=>c.rid===rid);
+const x=status(id,st.sf),p=price(id,st.sf),key=id+"|"+st.sf;
+const rs=st.reports.filter(r=>r.sid===id&&r.fuel===st.sf&&BKT.of(st,r).v!=="gone").sort((a,b)=>b.at-a.at).slice(0,5);
 const E=st.sf==="ev",pv=$("#pin")?$("#pin").value:"";
-const canOk=p&&p.uid!==st.uid&&!st.confirms.some(c=>c.rid===p.id&&c.uid===st.uid);
 const sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", ")||"OpenStreetMap";
 $("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(sname(s))}</div><div class="sub">${esc(sub)}${s.f.length?"":" · "+t.unknownFuel}${s.pl?"<br>🔌 "+esc(s.pl):""}</div></div><button class="x" data-close aria-label="${t.close}">×</button></div>
 <div class="row" style="margin-top:10px">${sfuels(s).map(f=>`<button class="chip" style="min-height:44px;padding:4px 12px" data-sf="${f}" aria-pressed="${f===st.sf}">${fuelName(f)}</button>`).join("")}</div>
-<div class="card2"><div class="lbl">${E?t.evA:t.avail} · ${fuelName(st.sf)}</div><div class="big t${x.k}">${stx(x.k,st.sf)}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:""):t.nobody}</div>
+<div class="card2"><div class="lbl">${E?t.evA:t.avail} · ${fuelName(st.sf)}</div><div class="big t${x.k}">${stx(x.k,st.sf)}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:"")+" · "+(x.v==="ok"?`<b class="sure">✓ ${t.sure}</b>`:`<b class="un">${t.unv}</b>`):t.nobody}</div>
 <div class="rep"><button class="go" data-r="bor" data-q="0"><span>✅</span>${E?t.evR[0]:t.r0} · ${t.r0s}</button><button class="go" data-r="bor" data-q="1"><span>🙂</span>${E?t.evR[0]:t.r1} · ${t.r1s}</button><button class="wait" data-r="bor" data-q="2"><span>⏳</span>${E?t.evR[0]:t.r2} · ${t.r2s}</button><button class="no" data-r="yoq"><span>⛔</span>${E?t.evR[1]:t.r3} · ${E?t.evR[2]:t.r3s}</button></div></div>
-<div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${t.confirmed(p.ok)}</div>`:""}
-${canOk?`<button class="ok" data-pok="${esc(p.id)}">✓ ${t.confirmPrice}</button>`:""}
+<div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${vb(p)}</div>${ask(p)}${p.next?`<div class="nx"><span>${t.nxt}</span><div class="big">${priceHTML(p.next)}</div><div class="sub">${ago(p.next.at)} · ${vb(p.next)}</div>${ask(p.next)}</div>`:""}`:""}
 <form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.sf)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
 <div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button>${window.BK&&window.BK.favBtn?window.BK.favBtn(id):""}</div>
-<h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?stx("go",r.fuel)+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):stx("no",r.fuel)} · ${ago(r.at)}${r.geo?"":" · "+t.noGeo} · ${t.trust} ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
-<p class="note">${cloud?t.noteDb:t.note}</p>`;
+<h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const z=BKT.of(st,r),mine=r.uid===st.uid,did=st.confirms.some(c=>c.rid===r.id&&c.uid===st.uid);return`<li><span>${r.s==="bor"?stx("go",r.fuel)+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):stx("no",r.fuel)} · ${ago(r.at)} · ${vb({...r,...z})}${z.bad?" · ✗"+z.bad:""}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
+<p class="note">${cloud?t.rule+" "+t.noteDb:t.note}</p>`;
 $("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
 try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.show()}catch(e){}
 }
@@ -343,21 +337,29 @@ if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{if(e&&e.code==="reg"&&BK.needR
 st[kind].push(obj);const cut=Date.now()-864e5,pcut=Date.now()-14*864e5;
 st.reports=st.reports.filter(r=>r.at>cut);st.confirms=st.confirms.filter(c=>c.at>pcut);st.prices=st.prices.filter(p=>p.at>pcut);
 LS.set("bk_reports",st.reports);LS.set("bk_confirms",st.confirms);LS.set("bk_prices",st.prices);render()}
+// Yozayotganda turgan joyni yangidan aniqlaydi (xarita surilmaydi). Aniqlanmasa null: yozuv "Tasdiqlanmagan" bo'ladi.
+let spotAt=0,spotP=null;
+function spot(){if(Date.now()-spotAt<(spotP?6e4:12e4))return Promise.resolve(spotP);toast(T_().chk);
+return new Promise(ok=>{let end=false;const fin=p=>{if(end)return;end=true;spotP=p;spotAt=Date.now();ok(p)};setTimeout(()=>fin(null),9000);
+const geo=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>fin([p.coords.latitude,p.coords.longitude]),()=>fin(null),{timeout:7000,maximumAge:6e4,enableHighAccuracy:true}):fin(null);
+try{const tg=window.Telegram&&window.Telegram.WebApp,m=tg&&tg.initData&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;if(!m)return geo();
+const go=()=>m.getLocation(l=>l?fin([l.latitude,l.longitude]):geo());m.isInited?go():m.init(go)}catch(e){geo()}})}
 const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // Umumiy bazaga faqat Telegram orqali kirgan haydovchi yozadi.
 function blocked(){if(!cloud||cloud.me)return false;toast(T_().needTg);haptic("warning");if(!cloud.init&&BK.needReg)BK.needReg();return true}
+const nearMe=s=>!!st.pos&&km(st.pos[0],st.pos[1],s.la,s.lo)<=0.3;
 function report(s,q){if(blocked())return;const t=T_(),sid=st.sel,s0=SI.get(sid),now=Date.now();
 if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.sf&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
-let geo=false;if(st.pos){geo=km(st.pos[0],st.pos[1],s0.la,s0.lo)<=0.3;if(!geo)toast(t.far)}
-haptic("success");save("reports",{id:nid("r"),sid,fuel:st.sf,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(geo||!st.pos)toast(t.thanks)}
+const geo=nearMe(s0);if(!cloud&&st.pos&&!geo)toast(t.far);
+save("reports",{id:nid("r"),sid,fuel:st.sf,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(!cloud&&(geo||!st.pos))toast(t.thanks)}
 function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,now=Date.now(),v=Number(String(raw).replace(/[^\d]/g,""));
 if(!v||v<500||v>100000){toast(t.priceBad);haptic("error");return}
 if(st.prices.some(p=>p.uid===st.uid&&p.sid===sid&&p.fuel===st.sf&&now-p.at<6e5)){toast(t.limit);return}
-$("#pin").value="";haptic("success");save("prices",{id:nid("p"),sid,fuel:st.sf,p:v,at:now,uid:st.uid});toast(t.priceThanks)}
+$("#pin").value="";save("prices",{id:nid("p"),sid,fuel:st.sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
 const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-fav]"))return;const t=e.target.closest("[data-lang],[data-top],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-pok],[data-retry],#loc,#sort");if(!t)return;
+document.addEventListener("click",e=>{if(e.target.closest("[data-fav]"))return;const t=e.target.closest("[data-lang],[data-top],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-retry],#loc,#sort");if(!t)return;
 if(t.dataset.lang){st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();render();if(BK.onLang)BK.onLang()}
 else if(t.dataset.top){if(BK.go)BK.go(t.dataset.top)}
 else if(t.dataset.f){st.fuel=t.dataset.f;LS.set("bk_fuel",st.fuel);render()}
@@ -366,8 +368,7 @@ else if(t.dataset.s){st.hi=t.dataset.s;if(map)map.closePopup();render();sheet(t.
 else if(t.hasAttribute("data-close")){closeSheet()}
 else if(t.dataset.r){report(t.dataset.r,+t.dataset.q)}
 else if(t.hasAttribute("data-sub")){if(blocked())return;const k=st.sel+"|"+st.sf;st.subs[k]=!st.subs[k];if(cloud)cloud.watch(st.sel,st.sf,st.subs[k]);LS.set("bk_subs",st.subs);sheet(st.sel,true)}
-else if(t.dataset.c){if(blocked())return;const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});toast(T_().thanks2)}
-else if(t.dataset.pok){if(blocked())return;const rid=t.dataset.pok;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;haptic("success");save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:true,at:Date.now()});toast(T_().thanks2)}
+else if(t.dataset.c){if(blocked())return;const rid=t.dataset.c;if(st.confirms.some(c=>c.rid===rid&&c.uid===st.uid))return;save("confirms",{id:confirmId(rid),rid,uid:st.uid,ok:t.dataset.ok==="1",at:Date.now()});if(!cloud)toast(T_().thanks2)}
 else if(t.hasAttribute("data-retry")){loadStations()}
 else if(t.id==="sort"){st.sort=st.sort==="cheap"?"near":"cheap";LS.set("bk_sort",st.sort);render()}
 else if(t.id==="loc"){locate()}});
@@ -409,11 +410,11 @@ const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS
 if(u&&!LS.get("bk_lang",null)&&!/[?&]l=/.test(location.search)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
 window.addEventListener("load",tgInit);
 // cabinet.js uchun ko'prik
-const statsData=()=>FUELS.map(f=>{const by=new Map();for(const p of st.prices)if(p.fuel===f&&(!by.has(p.sid)||by.get(p.sid).at<p.at))by.set(p.sid,p);const a=[...by.values()].filter(p=>SI.has(p.sid)).sort((x,y)=>x.p-y.p);return a.length?{f,n:a.length,med:a[Math.floor((a.length-1)/2)].p,lo:a[0].p,hi:a[a.length-1].p,best:a.slice(0,3)}:null}).filter(Boolean);
+const statsData=()=>FUELS.map(f=>{const a=S.map(s=>price(s.id,f)).filter(Boolean).sort((x,y)=>(y.v==="ok")-(x.v==="ok")||x.p-y.p),k=a.map(p=>p.p).sort((x,y)=>x-y);return a.length?{f,n:a.length,med:k[Math.floor((k.length-1)/2)],lo:k[0],hi:k[k.length-1],best:a.slice(0,3)}:null}).filter(Boolean);
 const at0=()=>st.pos||viewCenter();
 const BK=window.BK={pick,here:()=>!!st.pos,
- prices:f=>{const c=at0();return S.map(s=>[s,price(s.id,f)]).filter(x=>x[1]).map(([s,p])=>({id:s.id,name:sname(s),p:p.p,ago:ago(p.at),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.p-b.p||a.km-b.km).slice(0,30)},
- near:f=>{const c=at0(),T=trust();return S.filter(s=>s.f.includes(f)||status(s.id,f,T).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f,T);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
+ prices:f=>{const c=at0();return S.map(s=>[s,price(s.id,f)]).filter(x=>x[1]).map(([s,p])=>({id:s.id,name:sname(s),p:p.p,ok:p.v==="ok",ago:ago(p.at)+(p.v==="ok"?"":" · "+T_().unv),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>b.ok-a.ok||a.p-b.p||a.km-b.km).slice(0,30)},
+ near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
 staticText();initMap();render();loadStations();setInterval(render,60000);
 function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
@@ -428,7 +429,7 @@ const apply=j=>{const cut=Date.now()-6e4;for(const k of K){const have=new Set(j[
 const first=await call();
 cloud={init:(window.Telegram&&window.Telegram.WebApp&&window.Telegram.WebApp.initData)||"",me:false,points:0,
  async watch(sid,fuel,on){try{await call({kind:"watch",sid,fuel,on,lang:st.lang});if(on){toast(T_().alertSet);if(BK.push)BK.push();try{window.Telegram.WebApp.requestWriteAccess()}catch(e){}}}catch(e){st.subs[sid+"|"+fuel]=!on;LS.set("bk_subs",st.subs);toast(T_().saveErr);render()}}};
-db={doc:p=>({set:async o=>{const kind=p.split("/")[0],j=await call({kind,...o,pos:st.pos});mine.push({kind,doc:j.doc,seen:Date.now()});if(!st[kind].some(x=>x.id===j.doc.id))st[kind].push(j.doc);cloud.points=j.points;render()}})};
+db={doc:p=>({set:async o=>{if(st.busy)return;st.busy=true;try{const kind=p.split("/")[0],pos=await spot(),j=await call({kind,...o,pos});mine.push({kind,doc:j.doc,seen:Date.now()});if(!st[kind].some(x=>x.id===j.doc.id))st[kind].push(j.doc);cloud.points=j.points;render();haptic("success");toast(kind==="confirms"?T_().thanks2:j.doc.geo?T_().tOn:T_().tOff)}finally{st.busy=false}}})};
 st.db=true;staticText();apply(first);
 cloud.hello=async()=>{cloud.me=false;if(cloud.init||BK.web&&BK.web())try{const m=await call({kind:"me"});cloud.me=true;cloud.points=m.points;st.uid=m.uid;st.subs=Object.fromEntries(m.subs.map(k=>[k,true]))}catch(e){}render()};BK.hello=()=>cloud.hello();await cloud.hello();
 setInterval(()=>{if(!document.hidden)call().then(apply).catch(()=>{})},20000)}
