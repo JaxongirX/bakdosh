@@ -20,6 +20,7 @@ const M={
 "Joy to'ldi: eski yozuvlarni o'chiring":["Место закончилось: удалите старые записи","Storage is full: delete old entries"],
 "Joyni xaritada belgilang":["Отметьте место на карте","Mark the spot on the map"],
 "Kirish bekor qilindi yoki vaqti o'tdi. Qaytadan urining.":["Вход отменён или время вышло. Попробуйте ещё раз.","Login was cancelled or timed out. Try again."],
+"Javob berilayotgan xabar o'chirilgan":["Сообщение, на которое вы отвечаете, удалено","The message you are replying to was deleted"],
 "Ko'pi bilan 3 ta rasm qo'shiladi":["Можно добавить не больше 3 фото","You can add up to 3 photos"],"Rasmni ochib bo'lmadi, boshqasini tanlang":["Не удалось открыть фото, выберите другое","Could not open the photo, choose another"],
 "Ko'pi bilan 5 ta mashina saqlanadi":["Можно сохранить не больше 5 машин","You can save up to 5 cars"],
 "Login kamida 3 ta harf yoki raqam bo'lsin. Email yoki telefon ham bo'ladi":["Логин: минимум 3 буквы или цифры. Подойдёт email или телефон","The username needs at least 3 letters or digits. An email or phone works too"],
