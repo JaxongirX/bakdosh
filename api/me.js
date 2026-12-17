@@ -1,6 +1,6 @@
 import * as c from "../lib/core.js";
 import { profile, act, features, person } from "../lib/account.js";
-import { must, join, enter, leave, change } from "../lib/login.js";
+import { must, join, enter, leave, change, recover } from "../lib/login.js";
 
 // GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, Telegram imzosi yoki sayt sessiyasi bilan.
 export default c.handler(async (req, res) => {
@@ -14,10 +14,11 @@ export default c.handler(async (req, res) => {
   const b = req.body || {}, send = x => res.status(200).json(x);
   if (b.do === "join") { person(b, true); return send(await join(req, res, b, uid => act(uid, { ...b, do: "register" }))); }
   if (b.do === "login") return send(await profile(await enter(req, res, b)));
+  if (b.do === "recover") { const r = await recover(req, res, b); return send({ ...(await profile(r.uid)), code: r.code }); }
   if (b.do === "logout") { await leave(req, res); return send({ ok: true }); }
   const uid = await must(req);
   if (b.do === "get") return send(await profile(uid));
-  if (b.do === "pass") { await change(res, uid, b); return send(await profile(uid)); }
+  if (b.do === "pass") { const code = await change(res, uid, b); return send({ ...(await profile(uid)), code }); }
   const r = await act(uid, b, uid < c.WEB ? JSON.parse(new URLSearchParams(req.headers["x-init-data"]).get("user")) : null);
   if (b.do === "forget" && uid >= c.WEB) await leave(req, res);
   send(r);

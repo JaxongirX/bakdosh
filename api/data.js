@@ -17,7 +17,6 @@ export default c.handler(async (req, res) => {
     return res.status(200).json({ uid: c.alias(uid), points: await c.points(uid), subs: subs.map(s => s.sid + "|" + s.fuel) });
   }
   if (b.kind === "watch") {
-    if (uid >= c.WEB) throw new c.Bad("Xabar olish uchun Telegram orqali kiring", "tg");
     if (!Object.hasOwn(c.FUELS, b.fuel)) throw new c.Bad("Noto'g'ri ma'lumot");
     const s = await c.station(b.sid);
     if (b.on) await c.q("INSERT INTO subs VALUES($1,$2,$3) ON CONFLICT DO NOTHING", [s.id, b.fuel, uid]);

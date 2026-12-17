@@ -2,10 +2,26 @@ import { q, handler, saveStations, SCHEMA } from "../lib/core.js";
 import "../osm.js";
 
 // Bazada ro'yxat bo'lsa shuni beradi. Bo'lmasa OpenStreetMap'dan oladi va bazaga saqlab qo'yadi.
+/** Zaryadlash joylarini OpenStreetMap'dan bazaga yuklaydi. 10 daqiqada bir martadan ko'p urinmaydi. */
+export async function loadEv(force) {
+  const now = Date.now();
+  const c = await q("INSERT INTO settings(k,v) VALUES('ev_try',$1) ON CONFLICT(k) DO UPDATE SET v=excluded.v WHERE settings.v::float8<$2 RETURNING k", [String(now), now - (force ? 3e4 : 6e5)]);
+  if (!c.length) return null;
+  const list = await globalThis.BakdoshOSM.fetchEv();
+  for (let i = 0; i < list.length; i += 1000) await saveStations(list.slice(i, i + 1000));
+  return list;
+}
 export default handler(async (req, res) => {
+  if (new URL(req.url, "http://x").searchParams.get("load") === "ev") {
+    const have = await q("SELECT 1 FROM stations WHERE id ~ '^[nwr]' AND fuels='ev' LIMIT 1");
+    let list = null, why = "";
+    if (!have.length) try { list = await loadEv(); } catch (e) { why = e.message; console.error("ev", e.message); }
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(200).json({ s: list || [], ...(why && { why: why.slice(0, 120) }) });
+  }
   let s = [];
   try {
-    s = (await q("SELECT * FROM stations WHERE NOT hidden")).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city]);
+    s = (await q("SELECT * FROM stations WHERE NOT hidden")).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city, r.plugs]);
   } catch (e) { if (e.code !== "NO_DB" && e.code !== "42P01") console.error(e); }
   if (s.length) {
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");

@@ -23,6 +23,8 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/social.js`, `api/social.js`: yangiliklar, umumiy chat, yordam xizmati (support)
 - `lib/login.js`: saytdan login va parol bilan kirish
 - `cars.js`: mashina markalari va modellari ro'yxati
+- `lib/push.js`, `sw.js`: saytdagi va telefondagi bildirishnomalar (Web Push, kalit bazada o'zi yaratiladi)
+- `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
