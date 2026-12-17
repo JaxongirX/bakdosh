@@ -9,7 +9,7 @@
 <title>Bakdosh</title>
 <meta name="claude:search" content="Bakdosh, a mobile web app and Telegram mini app prototype for drivers in Tashkent that shows which filling stations have methane, propane or petrol right now and at what price. Drivers tap big buttons to report fuel available, long queue or none, update the price per litre or cubic metre, and confirm other drivers' reports. Uzbek, Russian and English interface, real zoomable OpenStreetMap map of real stations, station list, crowdsourced fuel finder like GasBuddy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="vendor/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#eef0fa,#0f131b);--card:light-dark(#ffffff,#1b222d);--soft:light-dark(#f1f3f9,#252d3a);--ink:light-dark(#141a2e,#eef1f6);--mute:light-dark(#555e78,#a2abbd);--line:light-dark(#dfe3ef,#2e3746);--glass:light-dark(#ffffffb8,#1a212ccc);--rim:light-dark(#ffffff,#2b3442);--sh:light-dark(0 8px 24px #3b4a7a1f,0 8px 24px #0006);--go:#12a35a;--no:#e03c3c;--wait:#e08a00;--old:#7c8794;--acc:light-dark(#0f5fe0,#6aa8ff);--brand:#ff6a13;--brand2:#ffa32b;--grad:linear-gradient(135deg,#ffa01f,#ff5a0a);--price:light-dark(#e6f7ec,#173626);--pink:light-dark(#0a7a3c,#5fdc95)}
@@ -119,7 +119,7 @@ footer{padding-block:10px 30px;color:var(--mute);font-size:13px}
 <footer><p id="mode"></p><p data-t="source"></p></footer>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sw" id="sbody"></div></div>
 <div id="toast" role="status"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="vendor/leaflet.js"></script>
 <script src="i18n.js"></script>
 <script src="osm.js"></script>
 <script>

@@ -1,11 +1,11 @@
 import * as c from "../lib/core.js";
 import { tg } from "../lib/bot.js";
+import { checkKey } from "../lib/account.js";
 
 // setup.html ishlatadi. SETUP_KEY siz hech narsa qilmaydi.
 export default c.handler(async (req, res) => {
-  const key = process.env.SETUP_KEY || "";
-  if (key.length < 8) throw new c.Bad("Vercel'da SETUP_KEY yo'q yoki 8 belgidan qisqa. Qo'shgach, Redeploy qiling.");
-  if (req.method !== "POST" || !c.same(req.headers["x-setup-key"] || "", key)) throw Object.assign(new c.Bad("Parol noto'g'ri"), { status: 401 });
+  if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
+  await checkKey(req, req.headers["x-setup-key"]);
   res.setHeader("Cache-Control", "no-store");
   const b = req.body || {};
   if (b.do === "db") {
