@@ -223,6 +223,9 @@ if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message
 // Yangilik ko'rishlari va reaksiyalari
 const RC={like:"👍",love:"❤️",wow:"😮",sad:"😢",angry:"😡"};let myRe={};
 function vid(){try{let v=localStorage.getItem("bk_vid");if(!v){v=[...crypto.getRandomValues(new Uint8Array(12))].map(x=>x.toString(16).padStart(2,"0")).join("");localStorage.setItem("bk_vid",v)}return v}catch(e){return""}}
+// Kirish hisobi: bitta brauzerdan yarim soatda bir marta. Telegram skripti yuklanib bo'lishi uchun biroz kutiladi
+setTimeout(()=>{try{if(navigator.webdriver&&!window.BKTEST)return;const k="bk_vs",v=vid();if(!v||Date.now()-(+localStorage.getItem(k)||0)<18e5)return;localStorage.setItem(k,Date.now());
+soc({do:"visit",vid:v,ch:init()||/tgWebAppData/.test(location.hash)?"tg":matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?"app":"web"}).catch(()=>{})}catch(e){}},3000);
 function setNews(j){nw=j.list;myRe=j.mine||{};if(view==="news")draw()}
 function newsSeen(id){if(!nw||!nw.length)return;let s=[];try{s=JSON.parse(localStorage.getItem("bk_nv")||"[]")}catch(e){}const ids=id&&!s.includes(id)?[id]:[];soc({do:"news.seen",ids,vid:vid()}).then(j=>{try{localStorage.setItem("bk_nv",JSON.stringify(s.concat(ids).filter(i=>j.list.some(n=>n.id===i))))}catch(e){}setNews(j)}).catch(()=>{})}
 const reBar=n=>`<div class="rc">${Object.entries(RC).map(([k,e])=>{const c=(n.re||{})[k]||0;return`<button data-re="${k}" data-id="${esc(n.id)}" aria-pressed="${myRe[n.id]===k}" aria-label="${k} ${c}">${e}${c?` <b>${c}</b>`:""}</button>`}).join("")}<span class="vw" title="${t().views}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>${n.views||0}<span class="sr"> ${t().views}</span></span></div>`;
