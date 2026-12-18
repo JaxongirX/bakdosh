@@ -1,5 +1,5 @@
 import * as c from "../lib/core.js";
-import { tg } from "../lib/bot.js";
+import { tg, HOOK } from "../lib/bot.js";
 import { checkKey } from "../lib/account.js";
 
 // setup.html ishlatadi. SETUP_KEY siz hech narsa qilmaydi.
@@ -21,7 +21,7 @@ export default c.handler(async (req, res) => {
     const origin = "https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers.host);
     const me = await tg("getMe", {});
     if (!me.ok) throw new c.Bad("Bot tokeni noto'g'ri");
-    const h = await tg("setWebhook", { url: origin + "/api/telegram", secret_token: c.hookSecret(), allowed_updates: ["message", "callback_query"] });
+    const h = await tg("setWebhook", { url: origin + "/api/telegram", secret_token: c.hookSecret(), allowed_updates: HOOK });
     if (!h.ok) throw new c.Bad("Telegram: " + h.description);
     // Buyruqlarni bot birinchi /start da uch tilda o'zi o'rnatadi (lib/bot.js)
     await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Xarita", web_app: { url: origin } } });
