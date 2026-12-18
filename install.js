@@ -81,7 +81,7 @@ window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;const 
 window.addEventListener("appinstalled",fin);
 document.addEventListener("click",e=>{if(e.target.closest("[data-inst]"))install(true);else if(bar&&!bar.contains(e.target)&&e.target.closest("#nav,[data-lang]"))hide()});
 BK.instRow=()=>can()?`<button class="swt" data-inst><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.500" width="12" height="19" rx="2.500"/><path d="M12 7v7M9 11.500l3 3 3-3"/></svg><span><b>${t().row}</b><span>${t().rowD}</span></span></button>`:"";
-BK.install=()=>install(false);
+BK.install=()=>{if(!installed())install(false)};
 window.addEventListener("load",()=>{const g=tg();if(g&&tgOk()&&g.checkHomeScreenStatus)try{g.checkHomeScreenStatus(s=>{tgHas=s==="added"});g.onEvent("homeScreenAdded",fin)}catch(e){}
  if(!g&&"serviceWorker"in navigator)navigator.serviceWorker.register("sw.js?l="+BK.st.lang).catch(()=>{});
  setTimeout(offer,15000)});
