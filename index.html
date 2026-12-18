@@ -232,7 +232,9 @@ const CITIES=[["Samarqand",39.654,66.975],["Buxoro",39.768,64.421],["Farg'ona",4
 let S=[];const SI=new Map();
 const LS={get(k,v){try{const x=JSON.parse(localStorage.getItem(k));return x==null?v:x}catch(e){return v}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const pickLang=c=>{c=String(c||"").slice(0,2).toLowerCase();return c==="ru"||c==="en"||c==="uz"?c:(c==="kk"||c==="ky"||c==="tg"||c==="be"||c==="uk")?"ru":null};
-const st={lang:LS.get("bk_lang",null)||pickLang(new URLSearchParams(location.search).get("l"))||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_fuel","all")==="all"?"near":LS.get("bk_sort","near"),flt:{},
+// Botda til almashtirilsa (havoladagi ?l= o'zgarsa), ilova ham o'sha tilga o'tadi. Keyin ilovaning o'zida tanlangan til saqlanib qoladi
+const urlLang=()=>{const l=pickLang(new URLSearchParams(location.search).get("l"));if(!l)return null;const old=LS.get("bk_l",null);if(old===l||!/tgWebAppData/.test(location.hash))return LS.get("bk_lang",null)||l;LS.set("bk_l",l);LS.set("bk_lang",l);return l};
+const st={lang:urlLang()||LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_fuel","all")==="all"?"near":LS.get("bk_sort","near"),flt:{},
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
 if(st.fuel!=="all"&&!FUELS.includes(st.fuel))st.fuel="all";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
