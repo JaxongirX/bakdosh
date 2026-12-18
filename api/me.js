@@ -1,6 +1,6 @@
 import * as c from "../lib/core.js";
 import { profile, carPics, act, features, person } from "../lib/account.js";
-import { must, join, enter, leave, change, recover, tgNew, tgCheck } from "../lib/login.js";
+import { phoneOf, must, join, enter, leave, change, recover, tgNew, tgCheck } from "../lib/login.js";
 
 // GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, Telegram imzosi yoki sayt sessiyasi bilan.
 export default c.handler(async (req, res) => {
@@ -12,7 +12,8 @@ export default c.handler(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
   const b = req.body || {}, send = x => res.status(200).json(x);
-  if (b.do === "join") { person(b, true); const r = await join(req, res, b, uid => act(uid, { ...b, do: "register" })); return send(r.old ? await profile(r.old) : r); }
+  if (b.do === "join") { person(b, true); const phone = phoneOf(b.phone ?? b.login); if (!phone) throw new c.Bad("Telefon raqamingizni to'liq yozing, masalan +998 90 123 45 67", "field");
+    const r = await join(req, res, { ...b, login: b.login ?? phone }, uid => act(uid, { ...b, do: "register" }, null, phone)); return send(r.old ? await profile(r.old) : r); }
   if (b.do === "login") return send(await profile(await enter(req, res, b)));
   if (b.do === "recover") { const r = await recover(req, res, b); return send({ ...(await profile(r.uid)), code: r.code }); }
   if (b.do === "tg.new") return send(await tgNew(req));
