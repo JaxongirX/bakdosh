@@ -5,7 +5,7 @@ import { must } from "../lib/login.js";
 export default c.handler(async (req, res) => {
   if (req.method === "GET") {
     const d = await c.snapshot();
-    res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=20"); // hamma uchun bir xil javob
+    res.setHeader("Cache-Control", "public, s-maxage=10, stale-while-revalidate=600"); // hamma uchun bir xil; sayt 4 soniyadan keyin yangisini qayta so'raydi
     return res.status(200).json(d);
   }
   res.setHeader("Cache-Control", "no-store");

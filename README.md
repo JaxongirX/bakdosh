@@ -33,3 +33,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar
+
+## Rasm va shrift
+
+`/vendor/` bir yil, rasmlar 30 kun brauzerda saqlanadi. Ularni almashtirganda fayl nomini ham yangilang, aks holda eski ko'rinish qoladi. `hero-m.*` telefon uchun `hero.*` ning kesilgan nusxasi.
