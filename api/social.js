@@ -1,11 +1,18 @@
 import * as c from "../lib/core.js";
-import { news, newsSeen, social } from "../lib/social.js";
+import { news, newsSeen, newsPic, social } from "../lib/social.js";
 import { visit } from "../lib/visits.js";
 import { must, who, limit, ipOf } from "../lib/login.js";
 
 // GET: yangiliklar (hammaga ochiq). POST: chat va support, faqat kirgan foydalanuvchiga.
 export default c.handler(async (req, res) => {
   if (req.method === "GET") {
+    const nid = new URL(req.url, "http://x").searchParams.get("pic");
+    if (nid) {
+      const pic = await newsPic(nid);
+      if (!pic) { res.setHeader("Cache-Control", "no-store"); return res.status(404).end(); }
+      res.setHeader("Content-Type", "image/jpeg"); res.setHeader("Cache-Control", "public, max-age=2592000, s-maxage=2592000");
+      return res.status(200).end(pic);
+    }
     const list = await news();
     res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=300");
     return res.status(200).json({ list });
