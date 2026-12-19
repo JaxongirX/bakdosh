@@ -1,6 +1,7 @@
 // Ma'lumotga qachon ishonamiz: sayt ham, server ham, bot ham shu bitta fayldan foydalanadi.
 // - shoxobchada turib yozilgan (geo) -> darhol ishonchli
 // - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
+// - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
 // - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
 globalThis.BKT = (() => {
   const HOUR = 36e5, TTL = 14 * 24 * HOUR;
@@ -18,7 +19,7 @@ globalThis.BKT = (() => {
       m.delete(e.uid);
       let ok = 0, bad = 0, w = 0;
       for (const [yes, n] of m.values()) if (yes) { ok++; w += n; } else bad++;
-      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || w >= 2 ? "ok" : "wait", ok, bad };
+      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || e.adm || w >= 2 ? "ok" : "wait", ok, bad };
     };
     memo = new Map([...d.reports, ...d.prices].map(e => [e.id, judge(e)])); sig = s;
     return memo;
@@ -27,6 +28,7 @@ globalThis.BKT = (() => {
   /** Hozir bormi: yangi xabarlar ko'proq hisoblanadi, 1 soat ichida ishonchlisi bo'lsa faqat ishonchlilar qaraladi. */
   function status(d, sid, fuel, now = Date.now()) {
     let rs = d.reports.filter(r => r.sid === sid && r.fuel === fuel && now - r.at <= 3 * HOUR && r.at - now < 3e5 && of(d, r).v !== "gone");
+    const adm = Math.max(0, ...rs.filter(r => r.adm).map(r => r.at)); if (adm) rs = rs.filter(r => r.at >= adm);
     const sure = rs.filter(r => of(d, r).v === "ok");
     if (sure.some(r => now - r.at <= HOUR)) rs = sure;
     if (!rs.length) return { k: "none", at: null, qi: null, v: null };
