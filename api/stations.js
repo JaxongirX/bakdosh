@@ -1,5 +1,6 @@
 import { q, handler, saveStations, SCHEMA } from "../lib/core.js";
 import "../osm.js";
+import "../nets.js";
 
 // Bazada ro'yxat bo'lsa shuni beradi. Bo'lmasa OpenStreetMap'dan oladi va bazaga saqlab qo'yadi.
 /** Zaryadlash joylarini OpenStreetMap'dan bazaga yuklaydi. 10 daqiqada bir martadan ko'p urinmaydi. */
@@ -11,6 +12,12 @@ export async function loadEv(force) {
   for (let i = 0; i < list.length; i += 1000) await saveStations(list.slice(i, i + 1000));
   return list;
 }
+/** Turi yozilmagan shoxobchani to'ldiradi: kamida 2 haydovchi yozgan yoqilg'i, bo'lmasa nomi yoki tarmog'i. Admin yozganiga tegmaydi. */
+async function enrich(rows) {
+  const told = new Map(), N = globalThis.BKN;
+  for (const e of await q("SELECT sid,fuel FROM events WHERE (kind='reports' AND s='bor') OR kind='prices' GROUP BY sid,fuel HAVING count(DISTINCT uid)>=2").catch(() => [])) told.set(e.sid, [...(told.get(e.sid) || []), e.fuel]);
+  return rows.filter(r => r.locked || !N.skip(r.name, r.brand)).map(r => r.fuels || r.locked ? r : { ...r, fuels: [...new Set([...(told.get(r.id) || []), ...N.fuels(r.name, r.brand, r.lat, r.lon)])].join(",") });
+}
 export default handler(async (req, res) => {
   if (new URL(req.url, "http://x").searchParams.get("load") === "ev") {
     const have = await q("SELECT 1 FROM stations WHERE id ~ '^[nwr]' AND fuels='ev' LIMIT 1");
@@ -21,7 +28,7 @@ export default handler(async (req, res) => {
   }
   let s = [];
   try {
-    s = (await q("SELECT * FROM stations WHERE NOT hidden")).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city, r.plugs]);
+    s = (await enrich(await q("SELECT * FROM stations WHERE NOT hidden"))).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city, r.plugs]);
   } catch (e) { if (e.code !== "NO_DB" && e.code !== "42P01") console.error(e); }
   if (s.length) {
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");

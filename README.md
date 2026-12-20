@@ -27,6 +27,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
 - `trust.js` (sayt, server va bot): yozilgan narx va holatga qachon ishonish qoidalari (faqat 300 m ichidan yoziladi, narx oralig'i `RANGE`, tasdiqlar, "noto'g'ri" ovozlari)
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
+- `nets.js` (sayt va server): nomi yoki tarmog'idan yoqilg'i turi, tarmoqlarning Toshkentdagi narxi (sanasi va manbasi bilan; vaqti-vaqti bilan yangilang)
 - `lib/ads.js`: admin panelning "Telegram bot" bo'limi: obunachilar hisobi (`users.joined/src/off`), reklama yuborish. Manba havolasi: `t.me/bakdosh_bot?start=<nom>`
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
