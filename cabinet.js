@@ -301,7 +301,7 @@ async function post(f){const a=f.elements.text,s=a.value.trim(),p=f.querySelecto
 cab.addEventListener("submit",e=>{e.preventDefault();if(e.target.dataset.soc)return post(e.target);const f=e.target,D=new FormData(f),o=Object.fromEntries(D),k=f.dataset.form;
  if(k==="phone")send({do:k,phone:o.phone});if(k==="join")send({do:k,name:o.name,city:o.city,phone:o.phone,pass:o.pass,agree:o.agree==="on"},t().saved);
  else if(k==="recover")send({do:k,login:o.login,code:o.code,pass:o.pass});
- else if(k==="propose"){if(!o.pos){f.querySelector(".er").textContent=t().adNo;return}const [lat,lon]=o.pos.split(","),kw=parseInt(o.kw);send({do:k,name:o.name,fuels:D.getAll("fuels"),plugs:[...D.getAll("plug"),...(kw>0?[kw+" kW"]:[])].join(", "),lat,lon,note:o.note},t().adY)}
+ else if(k==="propose"){if(!o.pos){f.querySelector(".er").textContent=t().adNo;return}const [lat,lon]=o.pos.split(","),kw=parseInt(o.kw);BK.vow(true).then(y=>y&&send({do:k,name:o.name,fuels:D.getAll("fuels"),plugs:[...D.getAll("plug"),...(kw>0?[kw+" kW"]:[])].join(", "),lat,lon,note:o.note},t().adY))}
  else if(k==="login")send({do:k,login:o.login,pass:o.pass},t().inT+" ✓");
  else if(k==="pass")send({do:k,old:o.old,pass:o.pass});
  else if(k==="register")send({do:k,name:o.name,city:o.city,agree:o.agree==="on"});
