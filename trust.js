@@ -4,8 +4,8 @@
 // - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
 // - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
 // - joyida yozilgan xabar undan oldin uzoqdan yozilganlarning hammasidan ustun
-// - 3 kishi bir-biridan mustaqil 2 soat ichida bir xil holatni yozsa -> avtomatik ishonchli (har biri bitta tasdiq)
-// - ishonchli holat 2 soat, tasdiqlanmagani 1 soat "hozirgi" hisoblanadi, keyin 24 soatgacha "edi" deb, vaqti bilan turadi
+// - holat xabarini yana bitta boshqa odam tasdiqlasa yoki 2 soat ichida o'zi ham shuni yozsa, e'tiroz bildirgan bo'lmasa -> avtomatik ishonchli
+// - ishonchli holat 2 soat, tasdiqlanmagani 1 soat "hozirgi" hisoblanadi; ishonchlisi 12 soatgacha och rangda (recent), qolgani 48 soatgacha sariqda "edi" deb, vaqti bilan turadi
 // - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
 globalThis.BKT = (() => {
   const HOUR = 36e5, TTL = 14 * 24 * HOUR;
@@ -22,6 +22,7 @@ globalThis.BKT = (() => {
     for (const p of d.prices) { const k = key(p); if (!twins.has(k)) twins.set(k, []); twins.get(k).push(p); }
     const rk = r => r.sid + "|" + r.fuel + "|" + r.s;
     for (const r of d.reports) { const k = rk(r); if (!twins.has(k)) twins.set(k, []); twins.get(k).push(r); }
+    const against = e => (twins.get(e.sid + "|" + e.fuel + "|" + (e.s === "bor" ? "yoq" : "bor")) || []).some(r => r.uid !== e.uid && Math.abs(r.at - e.at) <= 2 * HOUR); // shu paytda kimdir teskarisini yozgan
     const judge = e => {
       const m = new Map(votes.get(e.id));
       if (e.p) { for (const p of twins.get(key(e))) if (!m.has(p.uid)) m.set(p.uid, [true, p.geo ? 2 : 1]); } // boshqa odam ham shu narxni yozgan
@@ -29,7 +30,7 @@ globalThis.BKT = (() => {
       m.delete(e.uid);
       let ok = 0, bad = 0, w = 0;
       for (const [yes, n] of m.values()) if (yes) { ok++; w += n; } else bad++;
-      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || e.adm || w >= 2 ? "ok" : "wait", ok, bad };
+      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || e.adm || w >= 2 || (e.s && w >= 1 && !bad && !against(e)) ? "ok" : "wait", ok, bad };
     };
     memo = new Map([...d.reports, ...d.prices].map(e => [e.id, judge(e)])); sig = s;
     return memo;
@@ -37,7 +38,7 @@ globalThis.BKT = (() => {
   const of = (d, e) => all(d).get(e.id) || { v: "wait", ok: 0, bad: 0 };
   /** Hozir bormi: yangi xabarlar ko'proq hisoblanadi, 2 soat ichida ishonchlisi bo'lsa faqat ishonchlilar qaraladi. */
   function status(d, sid, fuel, now = Date.now()) {
-    let rs = d.reports.filter(r => r.sid === sid && r.fuel === fuel && now - r.at <= 24 * HOUR && r.at - now < 3e5 && of(d, r).v !== "gone");
+    let rs = d.reports.filter(r => r.sid === sid && r.fuel === fuel && now - r.at <= 48 * HOUR && r.at - now < 3e5 && of(d, r).v !== "gone");
     const adm = Math.max(0, ...rs.filter(r => r.adm).map(r => r.at)); if (adm) rs = rs.filter(r => r.at >= adm);
     const here = Math.max(0, ...rs.filter(r => r.geo).map(r => r.at)); if (here) rs = rs.filter(r => r.geo || r.adm || r.at >= here); // joyida turgan odamdan oldin uzoqdan yozilganlar hisobga olinmaydi
     const sure = rs.filter(r => of(d, r).v === "ok");
@@ -55,7 +56,8 @@ globalThis.BKT = (() => {
     const won = rs.filter(r => (r.s === "bor") === (k !== "no")), v = won.some(r => of(d, r).v === "ok") ? "ok" : "wait";
     const was = k === "no" ? "no" : "go";
     if (now - last.at > (v === "ok" ? 2 : 1) * HOUR) k = "old";
-    return { k, was, at: last.at, qi: k === "no" || k === "old" && no > yes ? null : qi, v };
+    const recent = k === "old" && of(d, last).v === "ok" && (last.s === "bor") === (was === "go") && now - last.at <= 12 * HOUR;
+    return { k, was, recent, at: last.at, qi: k === "no" || k === "old" && no > yes ? null : qi, v };
   }
   /** Eng oxirgi ishonchli narx; undan keyin yozilgan, hali tasdiqlanmagani `next` da turadi. */
   function price(d, sid, fuel, now = Date.now()) {
