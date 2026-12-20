@@ -1,6 +1,6 @@
 // Ma'lumotga qachon ishonamiz: sayt ham, server ham, bot ham shu bitta fayldan foydalanadi.
 // - shoxobchada turib yozilgan (geo) -> darhol ishonchli
-// - yangi xabar va narx faqat shoxobcha yonidan qabul qilinadi (lib/core.js); uzoqdan yozilgani eski yozuvlarda uchraydi
+// - yangi xabar, narx va tasdiq ovozi faqat shoxobcha yonidan qabul qilinadi (lib/core.js); uzoqdan yozilgani eski yozuvlarda uchraydi
 // - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
 // - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
 // - joyida yozilgan xabar undan oldin uzoqdan yozilganlarning hammasidan ustun
