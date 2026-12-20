@@ -1,14 +1,14 @@
 // Ma'lumotga qachon ishonamiz: sayt ham, server ham, bot ham shu bitta fayldan foydalanadi.
-// - shoxobchada turib yozilgan (geo) -> darhol ishonchli
-// - yangi xabar, narx va tasdiq ovozi faqat shoxobcha yonidan qabul qilinadi (lib/core.js); uzoqdan yozilgani eski yozuvlarda uchraydi
-// - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
+// - shoxobchada turib yozilgan (geo) holat va narx -> darhol ishonchli; undan oldin uzoqdan yozilgan holatlardan ustun
+// - uzoqdan yozilgan holat -> faqat sariq ("uzoqdan yozilgan, tasdiqlanmagan"). Uzoqdagilar bir-birini tasdiqlay olmaydi:
+//   faqat keyin joyida turgan odam tasdiqlasa yoki o'zi ham shuni yozsa ishonchli bo'ladi
+// - narx va tasdiq ovozi faqat 300 m ichidan qabul qilinadi (lib/core.js)
 // - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
-// - joyida yozilgan xabar undan oldin uzoqdan yozilganlarning hammasidan ustun
-// - holat xabarini yana bitta boshqa odam tasdiqlasa yoki 2 soat ichida o'zi ham shuni yozsa, e'tiroz bildirgan bo'lmasa -> avtomatik ishonchli
-// - ishonchli holat 2 soat, tasdiqlanmagani 1 soat "hozirgi" hisoblanadi; ishonchlisi 12 soatgacha och rangda (recent), qolgani 48 soatgacha sariqda "edi" deb, vaqti bilan turadi
+// - FAR dan oldingi xabarlar eski qoida bilan baholanadi (uzoqdagi 1 odam tasdig'i yetgan); ular 48 soatda o'zi yo'qoladi
+// - ishonchli holat 2 soat, tasdiqlanmagani 1 soat "hozirgi" hisoblanadi; ishonchlisi 12 soatgacha och rangda (recent), qolgani 48 soatgacha sariqda
 // - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
 globalThis.BKT = (() => {
-  const HOUR = 36e5, TTL = 14 * 24 * HOUR;
+  const HOUR = 36e5, TTL = 14 * 24 * HOUR, FAR = Date.UTC(2026, 11, 20, 10);
   // Bozordagi narx oralig'i (so'm), 2026-yil dekabr. Undan tashqaridagi narx qabul qilinmaydi va ko'rsatilmaydi. Bozor o'zgarsa, shu yerni yangilang.
   const RANGE = { metan: [4500, 7500], propan: [7000, 16000], ai80: [8000, 15000], ai92: [10000, 20500], ai95: [13000, 25000], diesel: [12000, 23000], ev: [500, 10000] };
   const fair = (fuel, p) => { const r = RANGE[fuel]; return !!r && p >= r[0] && p <= r[1]; };
@@ -26,11 +26,11 @@ globalThis.BKT = (() => {
     const judge = e => {
       const m = new Map(votes.get(e.id));
       if (e.p) { for (const p of twins.get(key(e))) if (!m.has(p.uid)) m.set(p.uid, [true, p.geo ? 2 : 1]); } // boshqa odam ham shu narxni yozgan
-      else if (e.s) for (const r of twins.get(rk(e))) if (!m.has(r.uid) && Math.abs(r.at - e.at) <= 2 * HOUR) m.set(r.uid, [true, r.geo ? 2 : 1]); // boshqa odam ham shu holatni yozgan
+      else if (e.s) for (const r of twins.get(rk(e))) if (!m.has(r.uid) && Math.abs(r.at - e.at) <= 2 * HOUR && (e.at < FAR || r.geo && r.at >= e.at)) m.set(r.uid, [true, r.geo ? 2 : 1]); // boshqa odam ham shu holatni yozgan
       m.delete(e.uid);
       let ok = 0, bad = 0, w = 0;
       for (const [yes, n] of m.values()) if (yes) { ok++; w += n; } else bad++;
-      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || e.adm || w >= 2 || (e.s && w >= 1 && !bad && !against(e)) ? "ok" : "wait", ok, bad };
+      return { v: bad >= 2 && bad > ok ? "gone" : e.geo || e.adm || w >= 2 || (e.s && e.at < FAR && w >= 1 && !bad && !against(e)) ? "ok" : "wait", ok, bad };
     };
     memo = new Map([...d.reports, ...d.prices].map(e => [e.id, judge(e)])); sig = s;
     return memo;
