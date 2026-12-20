@@ -65,7 +65,7 @@ li.st{background:var(--card);border:1.5px solid var(--rim);border-radius:18px;pa
 .pr{grid-column:3;grid-row:1/3;display:flex;flex-direction:column;gap:4px;align-items:stretch}.pb{background:var(--price);border-radius:12px;padding:5px 10px;font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap}.pb small{display:block;font-size:13px;font-weight:700;color:var(--pink)}.pb span{font-size:13px;font-weight:500}.pb.e{background:var(--soft);font-size:13px;font-weight:600;color:var(--mute);white-space:normal;max-width:96px;text-align:center}
 .meta{grid-column:2;grid-row:2;align-self:start;color:var(--mute);font-size:13px;line-height:1.35}.meta b{font-weight:700}.b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}.ar{display:none}
 .go{background:var(--go)}.no{background:var(--no)}.wait{background:var(--wait)}.old,.none{background:var(--old)}
-.tgo{color:var(--L,#0a7a3c)var(--D,#4cd38a)}.tno{color:var(--L,#c22525)var(--D,#ff7b7b)}.twait{color:var(--L,#9a5b00)var(--D,#ffb547)}.told,.tnone,.tuq{color:var(--mute)}
+.tgo{color:var(--L,#0a7a3c)var(--D,#4cd38a)}.tno{color:var(--L,#c22525)var(--D,#ff7b7b)}.twait{color:var(--L,#0a7a3c)var(--D,#4cd38a)}.told,.tuq{color:var(--L,#8a5a00)var(--D,#ffc94d)}.tnone{color:var(--mute)}.hintp{margin:8px 0 0;font-size:14px;font-weight:600}#nr{position:fixed;z-index:950;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));max-width:460px;margin:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);padding:14px}#nr[hidden]{display:none}#nr .nt{display:flex;gap:10px;justify-content:space-between;align-items:start;font-weight:700}#nr .x{flex:none}#nr .rep{grid-template-columns:1fr 1fr 1fr}#nr .rep button{font-size:14px}
 li.st:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #sheet{z-index:1000;position:fixed;inset:auto 0 0 0;max-height:90vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px #0006;transform:translateY(105%);transition:transform .2s}
 #sheet.on{transform:none}
@@ -154,6 +154,7 @@ li.st.sel{border-color:var(--brand);background:var(--L,#fff8f3)var(--D,#2a1f1a)}
 </main>
 <footer><p id="mode"></p><p data-t="source"></p></footer>
 <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sname"><div class="sw" id="sbody"></div></div>
+<div id="nr" hidden></div>
 <div id="toast" role="status"></div>
 <script src="vendor/leaflet.js" defer></script>
 <script src="i18n.js"></script>
@@ -168,14 +169,14 @@ uz:{day:"Kunduzgi rejim",night:"Tungi rejim",so:["Eng yaqin", "Eng arzon"],fl:{"
 sec:{fuel:"Yoqilg'i",road:"Yo'l holati",wash:"Avtoyuvish",service:"Ustaxona"},soon:"tez orada",soonT:"bo'limi tez orada qo'shiladi",
 fuel:{metan:["Metan","m³"],propan:["Propan","litr"],ev:["Elektr","kVt·soat"],ai80:["AI-80","litr"],ai92:["AI-92","litr"],ai95:["AI-95","litr"],diesel:["Dizel","litr"]},
 near:"Joylashuv",district:"Tumanni tanlang",pts:"Ballar",count:n=>n+" ta shoxobcha",
-st:{go:"Bor",wait:"Navbat katta",no:"Yo'q",old:"Eski xabar",none:"Noma'lum"},legendOld:"Eski / noma'lum",
+st:{go:"Bor",wait:"Bor, navbat katta",no:"Yo'q",old:"Eski xabar",none:"Noma'lum"},legUnv:"Xabar bor, tasdiqlanmagan",legNone:"Xabar yo'q",onlyN:"Faqat shoxobcha yonida (300 m ichida) belgilanadi",badP:(f,a,b)=>`${f} narxi ${a}–${b} so'm oralig'ida bo'lishi kerak. Tekshirib, qayta yozing`,nrQ:(n,f)=>`${n} yonidasiz. ${f} bormi?`,nrA:["Bor","Bor, navbat katta","Yo'q"],
 ago:["hozirgina",m=>m+" daqiqa oldin",h=>h+" soat oldin",d=>d+" kun oldin"],q:["navbat yo'q","navbat o'rtacha","navbat katta"],
 nobody:"Hali hech kim yozmagan",cur:"so'm",per:"/",avail:"Hozir bormi?",tapRep:"Bir tugmani bosing",
 r0:"Bor",r0s:"navbat yo'q",r1:"Bor",r1s:"navbat o'rtacha",r2:"Bor",r2s:"navbat katta",r3:"Yo'q",r3s:"tugagan",
 price:"Narx",noPrice:"Narx hali yozilmagan",newPrice:"Yangi narx",save:"Saqlash",
 priceBad:"Narxni so'mda yozing, masalan 5900",priceThanks:"Rahmat! Narx yangilandi, +5 ball",
 route:"Yo'l",alertOn:"Kuzatilmoqda ✓",alertOff:"Kelsa xabar ber",appeared:"paydo bo'ldi",
-recent:"Oxirgi xabarlar",none:"Hozircha xabar yo'q.",right:"To'g'ri",wrong:"Noto'g'ri",you:"siz",rated:"baholadingiz",onS:"📍 Joyida yozilgan",cfm:"✓ Tasdiqlangan",admS:"✓ Bakdosh jamoasi yozgan",tAd:"Saqlandi. Admin yozuvi darhol ishonchli",sure:"Ishonchli",unv:"Tasdiqlanmagan",nxt:"Yangi narx yozilgan",vq:"Shu to'g'rimi?",tOn:"Rahmat! Joyida yozildi, darhol ishonchli",tOff:"Saqlandi. Joyingiz aniqlanmadi yoki uzoqdasiz: boshqalar tasdiqlaguncha \"Tasdiqlanmagan\" turadi",chk:"Joylashuv tekshirilmoqda…",rule:"Shoxobchadan 300 m ichida yozilsa, darhol ishonchli. Uzoqdan yozilgani 2 kishi yoki joyida turgan 1 kishi tasdiqlaguncha \"Tasdiqlanmagan\" turadi. 2 kishi noto'g'ri desa, olib tashlanadi.",
+recent:"Oxirgi xabarlar",none:"Hozircha xabar yo'q.",right:"To'g'ri",wrong:"Noto'g'ri",you:"siz",rated:"baholadingiz",onS:"📍 Joyida yozilgan",cfm:"✓ Tasdiqlangan",admS:"✓ Bakdosh jamoasi yozgan",tAd:"Saqlandi. Admin yozuvi darhol ishonchli",sure:"Ishonchli",unv:"Tasdiqlanmagan",nxt:"Yangi narx yozilgan",vq:"Shu to'g'rimi?",tOn:"Rahmat! Joyida yozildi, darhol ishonchli",tOff:"Saqlandi. Joyingiz aniqlanmadi yoki uzoqdasiz: boshqalar tasdiqlaguncha \"Tasdiqlanmagan\" turadi",chk:"Joylashuv tekshirilmoqda…",rule:"Holat va narx faqat shoxobchadan 300 m ichida belgilanadi va darhol ishonchli bo'ladi. Avval uzoqdan yozilganlari tasdiqlanmaguncha sariq turadi. 2 kishi noto'g'ri desa, olib tashlanadi.",
 limit:"Bitta shoxobchaga 10 daqiqada bir marta yozish mumkin",far:"Shoxobchadan uzoqdasiz, xabaringiz kamroq hisoblanadi",thanks:"Rahmat! +10 ball",thanks2:"Rahmat! +2 ball",
 noLoc:"Joylashuvni olib bo'lmadi, tumanni tanlang",you2:"Siz",close:"Yopish",districtOf:d=>d+" tumani",
 note:"Xabar +10, narx +5, tekshirish +2 ball. \"Kelsa xabar ber\" hozircha ilova ochiq turganda ishlaydi.",
@@ -188,14 +189,14 @@ ru:{day:"Дневной режим",night:"Ночной режим",so:["Бли�
 sec:{fuel:"Топливо",road:"Дороги",wash:"Автомойки",service:"Автосервис"},soon:"скоро",soonT:"— раздел скоро появится",
 fuel:{metan:["Метан","м³"],propan:["Пропан","л"],ev:["Электро","кВт·ч"],ai80:["АИ-80","л"],ai92:["АИ-92","л"],ai95:["АИ-95","л"],diesel:["Дизель","л"]},
 near:"Где я",district:"Выберите район",pts:"Баллы",count:n=>n+" заправок",
-st:{go:"Есть",wait:"Большая очередь",no:"Нет",old:"Устарело",none:"Неизвестно"},legendOld:"Устарело / неизвестно",
+st:{go:"Есть",wait:"Есть, большая очередь",no:"Нет",old:"Устарело",none:"Неизвестно"},legUnv:"Есть отметка, не подтверждена",legNone:"Нет отметок",onlyN:"Отметить можно только рядом с заправкой (до 300 м)",badP:(f,a,b)=>`Цена (${f}) должна быть от ${a} до ${b} сум. Проверьте и напишите ещё раз`,nrQ:(n,f)=>`Вы рядом: ${n}. ${f} есть?`,nrA:["Есть","Есть, большая очередь","Нет"],
 ago:["только что",m=>m+" мин назад",h=>h+" ч назад",d=>d+" дн назад"],q:["без очереди","средняя очередь","большая очередь"],
 nobody:"Пока никто не отметил",cur:"сум",per:"/",avail:"Есть сейчас?",tapRep:"Нажмите одну кнопку",
 r0:"Есть",r0s:"без очереди",r1:"Есть",r1s:"средняя очередь",r2:"Есть",r2s:"большая очередь",r3:"Нет",r3s:"закончилось",
 price:"Цена",noPrice:"Цену ещё не указали",newPrice:"Новая цена",save:"Сохранить",
 priceBad:"Укажите цену в сумах, например 5900",priceThanks:"Спасибо! Цена обновлена, +5 баллов",
 route:"Маршрут",alertOn:"Отслеживаю ✓",alertOff:"Сообщить, когда появится",appeared:"появилось",
-recent:"Последние отметки",none:"Пока отметок нет.",right:"Верно",wrong:"Неверно",you:"вы",rated:"вы оценили",onS:"📍 Записано на месте",cfm:"✓ Подтверждено",admS:"✓ Указано командой Bakdosh",tAd:"Сохранено. Запись админа сразу надёжна",sure:"Надёжно",unv:"Не подтверждено",nxt:"Указана новая цена",vq:"Это верно?",tOn:"Спасибо! Записано на месте, сразу надёжно",tOff:"Сохранено. Вы далеко или место не определено: пока другие не подтвердят, будет «Не подтверждено»",chk:"Проверяем местоположение…",rule:"Запись в пределах 300 м от заправки сразу надёжна. Запись издалека остаётся «Не подтверждено», пока её не подтвердят 2 человека или 1 на месте. Если 2 человека скажут «Неверно», она исчезнет.",
+recent:"Последние отметки",none:"Пока отметок нет.",right:"Верно",wrong:"Неверно",you:"вы",rated:"вы оценили",onS:"📍 Записано на месте",cfm:"✓ Подтверждено",admS:"✓ Указано командой Bakdosh",tAd:"Сохранено. Запись админа сразу надёжна",sure:"Надёжно",unv:"Не подтверждено",nxt:"Указана новая цена",vq:"Это верно?",tOn:"Спасибо! Записано на месте, сразу надёжно",tOff:"Сохранено. Вы далеко или место не определено: пока другие не подтвердят, будет «Не подтверждено»",chk:"Проверяем местоположение…",rule:"Наличие и цену можно отметить только в пределах 300 м от заправки, и отметка сразу надёжна. Прежние отметки издалека жёлтые, пока их не подтвердят. Если 2 человека скажут «Неверно», она исчезнет.",
 limit:"Отмечать одну заправку можно раз в 10 минут",far:"Вы далеко от заправки, отметка учитывается слабее",thanks:"Спасибо! +10 баллов",thanks2:"Спасибо! +2 балла",
 noLoc:"Не удалось определить место, выберите район",you2:"Вы",close:"Закрыть",districtOf:d=>d+" район",
 note:"Отметка +10, цена +5, проверка +2 балла. «Сообщить» пока работает, пока приложение открыто.",
@@ -208,14 +209,14 @@ en:{day:"Day mode",night:"Night mode",so:["Nearest", "Cheapest"],fl:{"go": "Avai
 sec:{fuel:"Fuel",road:"Roads",wash:"Car wash",service:"Repair"},soon:"soon",soonT:"section is coming soon",
 fuel:{metan:["Methane","m³"],propan:["Propane","L"],ev:["Electric","kWh"],ai80:["AI-80","L"],ai92:["AI-92","L"],ai95:["AI-95","L"],diesel:["Diesel","L"]},
 near:"My location",district:"Choose a district",pts:"Points",count:n=>n+" stations",
-st:{go:"Available",wait:"Long queue",no:"None",old:"Outdated",none:"Unknown"},legendOld:"Outdated / unknown",
+st:{go:"Available",wait:"Available, long queue",no:"None",old:"Outdated",none:"Unknown"},legUnv:"Reported, unconfirmed",legNone:"No reports",onlyN:"You can only report at the station (within 300 m)",badP:(f,a,b)=>`${f} price should be between ${a} and ${b} UZS. Check it and try again`,nrQ:(n,f)=>`You are near ${n}. Is there ${f}?`,nrA:["Yes","Yes, long queue","No"],
 ago:["just now",m=>m+" min ago",h=>h+" h ago",d=>d+" d ago"],q:["no queue","some queue","long queue"],
 nobody:"No reports yet",cur:"UZS",per:"/",avail:"Available now?",tapRep:"Tap one button",
 r0:"Yes",r0s:"no queue",r1:"Yes",r1s:"some queue",r2:"Yes",r2s:"long queue",r3:"No",r3s:"sold out",
 price:"Price",noPrice:"No price yet",newPrice:"New price",save:"Save",
 priceBad:"Enter the price in UZS, e.g. 5900",priceThanks:"Thanks! Price updated, +5 points",
 route:"Directions",alertOn:"Watching ✓",alertOff:"Tell me when it's back",appeared:"is available",
-recent:"Latest reports",none:"No reports yet.",right:"Correct",wrong:"Wrong",you:"you",rated:"rated",onS:"📍 Reported on site",cfm:"✓ Confirmed",admS:"✓ Added by the Bakdosh team",tAd:"Saved. Admin entries are trusted right away",sure:"Trusted",unv:"Unconfirmed",nxt:"A new price was reported",vq:"Is this right?",tOn:"Thanks! Reported on site, trusted right away",tOff:"Saved. You are far away or your location is unknown, so it stays \"Unconfirmed\" until others confirm it",chk:"Checking your location…",rule:"A report made within 300 m of the station is trusted right away. One made from afar stays \"Unconfirmed\" until 2 people, or 1 person at the station, confirm it. If 2 people say it is wrong, it is removed.",
+recent:"Latest reports",none:"No reports yet.",right:"Correct",wrong:"Wrong",you:"you",rated:"rated",onS:"📍 Reported on site",cfm:"✓ Confirmed",admS:"✓ Added by the Bakdosh team",tAd:"Saved. Admin entries are trusted right away",sure:"Trusted",unv:"Unconfirmed",nxt:"A new price was reported",vq:"Is this right?",tOn:"Thanks! Reported on site, trusted right away",tOff:"Saved. You are far away or your location is unknown, so it stays \"Unconfirmed\" until others confirm it",chk:"Checking your location…",rule:"Status and price can only be reported within 300 m of the station and are trusted right away. Earlier reports made from afar stay yellow until confirmed. If 2 people say it is wrong, it is removed.",
 limit:"You can report a station once every 10 minutes",far:"You're far from the station, your report counts less",thanks:"Thanks! +10 points",thanks2:"Thanks! +2 points",
 noLoc:"Couldn't get your location, choose a district",you2:"You",close:"Close",districtOf:d=>d+" district",
 note:"Report +10, price +5, check +2 points. \"Tell me\" works only while the app is open for now.",
@@ -265,7 +266,7 @@ let db=null,cloud=null,map=null,layer=null,meMarker=null;const MK=new Map();
 const $=s=>document.querySelector(s);
 const T_=()=>TR[st.lang]||TR.uz;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
-const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",3200)};
+const toast=t=>{const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.display="none",Math.max(3200,t.length*65))};
 const km=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-t)/6e4)),a=T_().ago;return m<1?a[0]:m<60?a[1](m):m<1440?a[2](Math.floor(m/60)):a[3](Math.floor(m/1440))};
 const money=p=>Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g," ");
@@ -283,9 +284,9 @@ const dark=()=>{const v=document.documentElement.dataset.theme;return v?v==="dar
 function theme(){for(const b of document.querySelectorAll("button[data-th]:not(.swt)")){b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark()?'<circle cx="12" cy="12" r="4.200"/><path d="M12 2.500v2.300M12 19.200v2.300M2.500 12h2.300M19.200 12h2.300M5.300 5.300l1.600 1.600M17.100 17.100l1.600 1.600M18.700 5.300l-1.600 1.600M6.900 17.100l-1.600 1.600"/>':'<path d="M20 14.500A8.300 8.300 0 0 1 9.500 4 8.300 8.300 0 1 0 20 14.500z"/>'}</svg>`;b.title=dark()?T_().day:T_().night;b.setAttribute("aria-label",b.title)}}
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",theme);
 const haptic=k=>{try{window.Telegram.WebApp.HapticFeedback.notificationOccurred(k)}catch(e){}};
-const COL={go:"#18a858",wait:"#e6b400",no:"#dc2f3f",old:"#7c8794",none:"#9aa3b2"},PET="#ff6a13",KIND={metan:"#b83280",propan:"#1893e6",ev:"#5b45f0"},CH={metan:["#b83280","flame"],propan:["#1893e6","tank"],ev:["#5b45f0","bolt"],ai80:["#f59e0b","pump"],ai92:["#e11d2e","pump"],ai95:["#9b1fe8","pump"],diesel:["currentColor","pump"]};
+const COL={go:"#18a858",wait:"#18a858",no:"#dc2f3f",old:"#f5b800",none:"#9aa3b2"},PET="#ff6a13",KIND={metan:"#b83280",propan:"#1893e6",ev:"#5b45f0"},CH={metan:["#b83280","flame"],propan:["#1893e6","tank"],ev:["#5b45f0","bolt"],ai80:["#f59e0b","pump"],ai92:["#e11d2e","pump"],ai95:["#9b1fe8","pump"],diesel:["currentColor","pump"]};
 // Rang faqat holatni bildiradi: yashil = "bor", xabar yo'q yoki eskirgan = kulrang. Yoqilg'i turi rangi bilan adashtirilmaydi
-const UNV="#5b6b80",soft=x=>x.v==="wait"&&(x.k==="go"||x.k==="wait"||x.k==="no"),dot=(s,x)=>soft(x)&&x.k==="go"?UNV:COL[x.k]; // soft: hali tasdiqlanmagan, ichi oq, "?" bilan chiziladi
+const soft=x=>x.v==="wait"||x.k==="old",ask1=x=>soft(x)&&x.k!=="old",dot=(s,x)=>soft(x)?COL.old:COL[x.k]; // soft: tasdiqlanmagan yoki eski xabar, sariq va "?" bilan chiziladi
 
 // Ishonch qoidalari trust.js da, server va bot bilan bitta.
 const status=(sid,fuel)=>BKT.status(st,sid,fuel),price=(sid,fuel)=>BKT.price(st,sid,fuel);
@@ -308,7 +309,7 @@ function ic(k){return`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function thumb(s){return`<i class="kb2" style="background:${s.f.length?isEv(s)?KIND.ev:s.f.includes("metan")?KIND.metan:s.f.includes("propan")?KIND.propan:PET:PET}">${ic(isEv(s)?"bolt":"flame")}</i>`}
 
 function legend(){const t=T_(),i=(c,n)=>`<span><i style="background:${c}"></i>${n}</span>`,f=st.fuel;
-$("#legend").innerHTML=i(COL.go,f==="ev"?stx("go",f):t.st.go)+`<span><i style="box-shadow:inset 0 0 0 2.5px ${UNV}"></i>${t.unv}</span>`+i(COL.wait,t.st.wait)+i(COL.no,f==="ev"?stx("no",f):t.st.no)+i(COL.none,t.legendOld)}
+$("#legend").innerHTML=i(COL.go,f==="ev"?stx("go",f):t.st.go)+i(COL.no,f==="ev"?stx("no",f):t.st.no)+i(COL.old,t.legUnv)+i(COL.none,t.legNone)}
 function viewCenter(){if(map){const c=map.getCenter();return[c.lat,c.lng]}return st.pos||CENTER}
 function inView(s){if(!map)return true;return map.getBounds().contains([s.la,s.lo])}
 let LV=[];
@@ -347,7 +348,7 @@ V.sort((a,b)=>{if(CH0&&!A){const pz=v=>v.p?v.p.p+(v.p.v==="ok"?0:1e7):1e9,pa=pz(
 const total=V.length;LV=V;V=V.slice(0,60);panel(ref);
 $("#count").textContent=G?t.found(total):t.inView(total);const unk=A||G?0:S.filter(s=>!s.f.length&&!has(s)&&inView(s)).length;
 $("#list").innerHTML=V.map(({s,x,ps,d},vi)=>{const fav=BK.isFav&&BK.isFav(s.id),sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", "),dd=d.toFixed(1)+" km",pl=s.pl?"<br>🔌 "+esc(s.pl):"";
-return`<li class="st${s.id===st.hi?" sel":""}" tabindex="0" data-s="${s.id}"><span class="th">${thumb(s)}</span><div class="nm"><button class="ht2" data-fav="${s.id}" aria-pressed="${!!fav}" aria-label="${t.top[3]}">${ic("heart")}</button><b>${esc(sname(s))}</b></div><div class="meta">${CH0&&!vi?`<em class="bs">${t.bst}</em>`:""}<span class="dm">${dd} · </span>${esc(sub||(s.f.length?s.f.map(fuelName).join(", "):t.unknownFuel))}${pl}${x.at?`<br><i class="b ${x.k}"${soft(x)?` style="background:none;box-shadow:inset 0 0 0 2px ${dot(s,x)}"`:""}></i><b class="${soft(x)?"tuq":"t"+x.k}">${A?fuelName(x.f)+": ":""}${stx(x.k,x.f)}${soft(x)?"?":""}</b> · ${ago(x.at)}${x.qi!=null?" · "+t.q[x.qi]:""}${x.v==="ok"?"":" · "+t.unv}`:""}${ps[0]?"<br>"+t.price+": "+ago(ps[0].at)+(ps[0].v==="ok"?"":" · "+t.unv):""}</div><span class="ds">${ic("pin")}${dd}</span><div class="pr">${ps.length?ps.slice(0,2).map(p=>`<div class="pb${p.v==="ok"?"":" uv"}"${p.v==="ok"?"":` title="${t.unv}"`}><small>${fuelName(p.fuel)}${p.v==="ok"?"":" ?"}</small>${money(p.p)} <span>${t.cur}</span></div>`).join(""):`<div class="pb e">${t.noP}</div>`}</div><span class="ar">${ic("next")}</span></li>`}).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${any||CH0?t.fE+`<br><button class="btn" data-fl="x">${t.fX}</button>`:t.nothing}</li>`)+(G&&total||any||CH0?"":`<li class="msg">${st.fuel==="ev"?t.evQ:t.addQ}<br><button class="btn" data-top="add">+ ${t.addP}</button></li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
+return`<li class="st${s.id===st.hi?" sel":""}" tabindex="0" data-s="${s.id}"><span class="th">${thumb(s)}</span><div class="nm"><button class="ht2" data-fav="${s.id}" aria-pressed="${!!fav}" aria-label="${t.top[3]}">${ic("heart")}</button><b>${esc(sname(s))}</b></div><div class="meta">${CH0&&!vi?`<em class="bs">${t.bst}</em>`:""}<span class="dm">${dd} · </span>${esc(sub||(s.f.length?s.f.map(fuelName).join(", "):t.unknownFuel))}${pl}${x.at?`<br><i class="b ${x.k}"${x.k!=="none"?` style="background:${dot(s,x)}"`:""}></i><b class="${soft(x)?"tuq":"t"+x.k}">${A?fuelName(x.f)+": ":""}${stx(x.k,x.f)}${ask1(x)?"?":""}</b> · ${ago(x.at)}${x.qi!=null?" · "+t.q[x.qi]:""}${x.v==="ok"?"":" · "+t.unv}`:""}${ps[0]?"<br>"+t.price+": "+ago(ps[0].at)+(ps[0].v==="ok"?"":" · "+t.unv):""}</div><span class="ds">${ic("pin")}${dd}</span><div class="pr">${ps.length?ps.slice(0,2).map(p=>`<div class="pb${p.v==="ok"?"":" uv"}"${p.v==="ok"?"":` title="${t.unv}"`}><small>${fuelName(p.fuel)}${p.v==="ok"?"":" ?"}</small>${money(p.p)} <span>${t.cur}</span></div>`).join(""):`<div class="pb e">${t.noP}</div>`}</div><span class="ar">${ic("next")}</span></li>`}).join("")+(total>60?`<li class="msg">${t.more}</li>`:"")+(total?"":`<li class="msg">${any||CH0?t.fE+`<br><button class="btn" data-fl="x">${t.fX}</button>`:t.nothing}</li>`)+(G&&total||any||CH0?"":`<li class="msg">${st.fuel==="ev"?t.evQ:t.addQ}<br><button class="btn" data-top="add">+ ${t.addP}</button></li>`)+(A||!unk?"":`<li class="msg">${t.more2(unk)}</li>`);
 for(const {s,x} of A?[]:V){const key=s.id+"|"+st.fuel;if(st.subs[key]&&x.v==="ok"&&(x.k==="go"||x.k==="wait")&&st.seen[key]&&st.seen[key]!=="go"&&st.seen[key]!=="wait"){toast(sname(s)+": "+fuelName(st.fuel)+" "+t.appeared);haptic("success")}st.seen[key]=x.v==="ok"?x.k:"none"}
 if(st.sel)sheet(st.sel,true);
 }
@@ -355,7 +356,7 @@ if(st.sel)sheet(st.sel,true);
 const pinR=(s,x)=>{const z=map?map.getZoom():12;return(z<11?6:z<13?9:z<15?12:15)*(s.id===st.hi?1.3:x.k==="none"?1:1.12)};
 let Pin=null;function pinClass(Lf){const bo=new Path2D("M2-28.500-5.500-18.500H-.8L-2.200-11 5.500-21.500H.8z"),body=new Path2D("M0 0C-3-5-11-12-11-20a11 11 0 0 1 22 0C11-12 3-5 0 0z"),fl=new Path2D("M0-28c.4 3 5 5 5 9.500a5 5 0 0 1-10 0c0-1.800.8-3 1.800-4 .3 1.100.8 1.700 1.400 1.900C-2-23.500-1.200-26.300 0-28z");
 Pin=Lf.CircleMarker.extend({_updateBounds(){const r=this._radius*1.35+3,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r*2.2],[p.x+r,p.y+4])},_containsPoint(p){const r=this._radius+5,c=this._point;return Math.abs(p.x-c.x)<=r&&p.y<=c.y+6&&p.y>=c.y-r*2.5},
-_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11;c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=5;c.shadowOffsetY=2;const C=this.options.fillColor,q=this.options.soft;c.fillStyle=q?"#fff":C;c.fill(body);c.shadowColor="transparent";c.strokeStyle=q?C:"#fff";c.lineWidth=q?2.6:2;c.stroke(body);c.fillStyle=q?C:"#fff";if(q){c.font="800 15px Onest,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("?",0,-19.5)}else c.fill(this.options.ev?bo:fl);c.restore()}})}
+_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11;c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=5;c.shadowOffsetY=2;const C=this.options.fillColor,q=this.options.soft;c.fillStyle=C;c.fill(body);c.shadowColor="transparent";c.strokeStyle="#fff";c.lineWidth=2;c.stroke(body);c.fillStyle=q?"#3a2a00":"#fff";if(q){c.font="800 15px Onest,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("?",0,-19.5)}else c.fill(this.options.ev?bo:fl);c.restore()}})}
 // Nuqta bosilganda chiqadigan kichik oyna
 function pop(s){st.hi=s.id;render();const t=T_(),c=st.pos||viewCenter(),ps=FUELS.map(f=>price(s.id,f)).filter(Boolean),p=ps.find(z=>z.fuel===st.fuel)||ps[0];
 window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadding:[14,14]}).setLatLng([s.la,s.lo]).setContent(`<button class="pop" data-s="${s.id}"><i class="th">${thumb(s)}</i><span><b>${esc(sname(s))}</b>${p?`<b class="pp">${fuelName(p.fuel)} · ${money(p.p)} ${t.cur}</b>${p.v==="ok"?"":`<small class="un">${t.unv}</small><br>`}`:t.noP+"<br>"}${ic("pin")}${km(c[0],c[1],s.la,s.lo).toFixed(1)} km</span>${ic("next")}</button>`).openOn(map);
@@ -381,8 +382,8 @@ const E=st.sf==="ev",pv=$("#pin")?$("#pin").value:"";
 const sub=[s.n&&s.b&&s.b!==s.n?s.b:"",s.a,s.c].filter(Boolean).join(", ")||"OpenStreetMap";
 $("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(sname(s))}</div><div class="sub">${esc(sub)}${s.f.length?"":" · "+t.unknownFuel}${s.pl?"<br>🔌 "+esc(s.pl):""}</div></div><button class="x" data-close aria-label="${t.close}">×</button></div>
 <div class="row" style="margin-top:10px">${sfuels(s).map(f=>`<button class="chip" style="min-height:44px;padding:4px 12px" data-sf="${f}" aria-pressed="${f===st.sf}">${fuelName(f)}</button>`).join("")}</div>
-<div class="card2"><div class="lbl">${E?t.evA:t.avail} · ${fuelName(st.sf)}</div><div class="big ${soft(x)?"tuq":"t"+x.k}">${stx(x.k,st.sf)}${soft(x)?"?":""}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:"")+" · "+(x.v==="ok"?`<b class="sure">✓ ${t.sure}</b>`:`<b class="un">${t.unv}</b>`):t.nobody}</div>
-<div class="rep"><button class="go" data-r="bor" data-q="0"><span>✅</span>${E?t.evR[0]:t.r0} · ${t.r0s}</button><button class="go" data-r="bor" data-q="1"><span>🙂</span>${E?t.evR[0]:t.r1} · ${t.r1s}</button><button class="wait" data-r="bor" data-q="2"><span>⏳</span>${E?t.evR[0]:t.r2} · ${t.r2s}</button><button class="no" data-r="yoq"><span>⛔</span>${E?t.evR[1]:t.r3} · ${E?t.evR[2]:t.r3s}</button></div></div>
+<div class="card2"><div class="lbl">${E?t.evA:t.avail} · ${fuelName(st.sf)}</div><div class="big ${soft(x)?"tuq":"t"+x.k}">${stx(x.k,st.sf)}${ask1(x)?"?":""}</div><div class="sub">${x.at?ago(x.at)+(x.qi!=null?" · "+t.q[x.qi]:"")+" · "+(x.v==="ok"?`<b class="sure">✓ ${t.sure}</b>`:`<b class="un">${t.unv}</b>`):t.nobody}</div>
+<p class="hintp">📍 ${t.onlyN}</p><div class="rep"><button class="go" data-r="bor" data-q="0"><span>✅</span>${E?t.evR[0]:t.r0} · ${t.r0s}</button><button class="go" data-r="bor" data-q="1"><span>🙂</span>${E?t.evR[0]:t.r1} · ${t.r1s}</button><button class="wait" data-r="bor" data-q="2"><span>⏳</span>${E?t.evR[0]:t.r2} · ${t.r2s}</button><button class="no" data-r="yoq"><span>⛔</span>${E?t.evR[1]:t.r3} · ${E?t.evR[2]:t.r3s}</button></div></div>
 <div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${vb(p)}</div>${ask(p)}${p.next?`<div class="nx"><span>${t.nxt}</span><div class="big">${priceHTML(p.next)}</div><div class="sub">${ago(p.next.at)} · ${vb(p.next)}</div>${ask(p.next)}</div>`:""}`:""}
 <form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.sf)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
 <div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button>${window.BK&&window.BK.favBtn?window.BK.favBtn(id):""}</div>
@@ -393,7 +394,7 @@ try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.Bac
 }
 function closeSheet(){st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
 function save(kind,obj){
-if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{if(e&&e.code==="reg"&&BK.needReg)BK.needReg();toast(e&&(e.code==="reg"||e.code==="blocked")?e.message:e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
+if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{if(e&&(e.code==="far"||e.code==="noloc"))spotAt=0;if(e&&e.code==="reg"&&BK.needReg)BK.needReg();toast(e&&(["reg","blocked","far","noloc","price"].includes(e.code))?e.message:e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
 st[kind].push(obj);const cut=Date.now()-864e5,pcut=Date.now()-14*864e5;
 st.reports=st.reports.filter(r=>r.at>cut);st.confirms=st.confirms.filter(c=>c.at>pcut);st.prices=st.prices.filter(p=>p.at>pcut);
 LS.set("bk_reports",st.reports);LS.set("bk_confirms",st.confirms);LS.set("bk_prices",st.prices);render()}
@@ -408,14 +409,23 @@ const nid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 // Umumiy bazaga faqat Telegram orqali kirgan haydovchi yozadi.
 function blocked(){if(!cloud||cloud.me)return false;toast(T_().needTg);haptic("warning");if(!cloud.init&&BK.needReg)BK.needReg();return true}
 const nearMe=s=>!!st.pos&&km(st.pos[0],st.pos[1],s.la,s.lo)<=0.3;
-function report(s,q){if(blocked())return;const t=T_(),sid=st.sel,s0=SI.get(sid),now=Date.now();
-if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===st.sf&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
+function report(s,q,sid=st.sel,f=st.sf){if(blocked())return;const t=T_(),s0=SI.get(sid),now=Date.now();
+if(st.reports.some(r=>r.uid===st.uid&&r.sid===sid&&r.fuel===f&&now-r.at<6e5)){toast(t.limit);haptic("warning");return}
 const geo=nearMe(s0);if(!cloud&&st.pos&&!geo)toast(t.far);
-save("reports",{id:nid("r"),sid,fuel:st.sf,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(!cloud&&(geo||!st.pos))toast(t.thanks)}
+save("reports",{id:nid("r"),sid,fuel:f,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(!cloud&&(geo||!st.pos))toast(t.thanks)}
 function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,now=Date.now(),v=Number(String(raw).replace(/[^\d]/g,""));
-if(!v||v<500||v>100000){toast(t.priceBad);haptic("error");return}
+if(!v){toast(t.priceBad);haptic("error");return}if(!BKT.fair(st.sf,v)){toast(t.badP(fuelName(st.sf),...BKT.RANGE[st.sf].map(money)));haptic("error");return}
 if(st.prices.some(p=>p.uid===st.uid&&p.sid===sid&&p.fuel===st.sf&&now-p.at<6e5)){toast(t.limit);return}
-$("#pin").value="";save("prices",{id:nid("p"),sid,fuel:st.sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
+save("prices",{id:nid("p"),sid,fuel:st.sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
+// Shoxobcha yonida turgan odamdan "bormi?" deb so'raydi. Ruxsat berilgan bo'lsagina joyni o'zi aniqlaydi, ruxsat so'ramaydi.
+let nrs=null;const nrX=new Set(),nrHide=()=>{nrs=null;$("#nr").hidden=true};
+async function nearAsk(){if(document.hidden||!cloud||st.load!=="ok"||st.sel||nrs)return;let g=false;try{g=(await navigator.permissions.query({name:"geolocation"})).state==="granted"}catch(e){}
+if(!g)return;const pos=await new Promise(ok=>navigator.geolocation.getCurrentPosition(p=>ok([p.coords.latitude,p.coords.longitude]),()=>ok(null),{timeout:8000,maximumAge:6e4,enableHighAccuracy:true}));if(!pos||st.sel||nrs)return;
+spotP=pos;spotAt=Date.now();let s=null,b=0.3;for(const z of S){const d=km(pos[0],pos[1],z.la,z.lo);if(d<=b&&z.f.length&&!nrX.has(z.id)){b=d;s=z}}if(!s)return;
+const f=s.f.includes(st.fuel)?st.fuel:s.f[0],t=T_();if(f==="ev"||st.reports.some(r=>r.uid===st.uid&&r.sid===s.id&&Date.now()-r.at<36e5))return;
+nrs={sid:s.id,f};$("#nr").innerHTML=`<div class="nt"><span>📍 ${esc(t.nrQ(sname(s),fuelName(f)))}</span><button class="x" data-nr="x" aria-label="${t.close}">×</button></div><div class="rep"><button class="go" data-nr="0"><span>✅</span>${t.nrA[0]}</button><button class="go" data-nr="2"><span>⏳</span>${t.nrA[1]}</button><button class="no" data-nr="n"><span>⛔</span>${t.nrA[2]}</button></div>`;$("#nr").hidden=false}
+$("#nr").addEventListener("click",e=>{const b=e.target.closest("[data-nr]");if(!b||!nrs)return;const{sid,f}=nrs,v=b.dataset.nr;nrX.add(sid);nrHide();if(v!=="x")report(v==="n"?"yoq":"bor",+v||0,sid,f)});
+setInterval(()=>nearAsk().catch(()=>{}),45000);setTimeout(()=>nearAsk().catch(()=>{}),9000);
 const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});

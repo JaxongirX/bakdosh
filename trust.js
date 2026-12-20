@@ -1,10 +1,14 @@
 // Ma'lumotga qachon ishonamiz: sayt ham, server ham, bot ham shu bitta fayldan foydalanadi.
 // - shoxobchada turib yozilgan (geo) -> darhol ishonchli
+// - yangi xabar va narx faqat shoxobcha yonidan qabul qilinadi (lib/core.js); uzoqdan yozilgani eski yozuvlarda uchraydi
 // - uzoqdan yozilgan -> tasdiq og'irligi 2 ga yetsa ishonchli: oddiy tasdiq 1, joyida turgan odam yoki admin 2
 // - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
 // - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
 globalThis.BKT = (() => {
   const HOUR = 36e5, TTL = 14 * 24 * HOUR;
+  // Bozordagi narx oralig'i (so'm), 2026-yil dekabr. Undan tashqaridagi narx qabul qilinmaydi va ko'rsatilmaydi. Bozor o'zgarsa, shu yerni yangilang.
+  const RANGE = { metan: [4500, 7500], propan: [7000, 16000], ai80: [8000, 15000], ai92: [10000, 20500], ai95: [13000, 25000], diesel: [12000, 23000], ev: [500, 10000] };
+  const fair = (fuel, p) => { const r = RANGE[fuel]; return !!r && p >= r[0] && p <= r[1]; };
   let sig = [], memo = new Map();
   /** id -> {v: "ok"|"wait"|"gone", ok, bad} */
   function all(d) {
@@ -47,10 +51,10 @@ globalThis.BKT = (() => {
   }
   /** Eng oxirgi ishonchli narx; undan keyin yozilgan, hali tasdiqlanmagani `next` da turadi. */
   function price(d, sid, fuel, now = Date.now()) {
-    const a = d.prices.filter(p => p.sid === sid && p.fuel === fuel && now - p.at < TTL && of(d, p).v !== "gone").sort((x, y) => y.at - x.at);
+    const a = d.prices.filter(p => p.sid === sid && p.fuel === fuel && fair(fuel, p.p) && now - p.at < TTL && of(d, p).v !== "gone").sort((x, y) => y.at - x.at);
     if (!a.length) return null;
     const full = p => ({ ...p, ...of(d, p) }), i = a.findIndex(p => of(d, p).v === "ok"), m = a[Math.max(i, 0)];
     return { ...full(m), next: i > 0 && a[0].p !== m.p ? full(a[0]) : null };
   }
-  return { of, status, price };
+  return { of, status, price, fair, RANGE };
 })();
