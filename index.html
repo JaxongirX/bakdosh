@@ -493,7 +493,7 @@ const tiles=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZo
 let tileErr=0;tiles.on("tileerror",()=>{if(++tileErr===4)toast(T_().mapOff)});
 layer=Lf.layerGroup().addTo(map);
 let h;map.on("moveend",()=>{clearTimeout(h);h=setTimeout(render,120)})}
-function setStations(rows){S=rows.filter(r=>(r[9]||"uz")===st.cc).map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3],f:(r[4]||[]).filter(f=>FUELS.includes(f)),b:r[5]||"",a:r[6]||"",c:r[7]||"",pl:r[8]||"",cc:r[9]||"uz"}));SI.clear();for(const s of S)SI.set(s.id,s);
+function setStations(rows){S=rows.filter(r=>st.all||(r[9]||"uz")===st.cc).map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3],f:(r[4]||[]).filter(f=>FUELS.includes(f)),b:r[5]||"",a:r[6]||"",c:r[7]||"",pl:r[8]||"",cc:r[9]||"uz"}));SI.clear();for(const s of S)SI.set(s.id,s);
 pins();st.load="ok";render()}
 function pins(){if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=new Pin([s.la,s.lo],{radius:9,fillColor:COL.none,ev:isEv(s)});m.on("click",()=>pop(s));MK.set(s.id,m)}}}
 // Zaryadlash joylari bazada hali bo'lmasa, server ularni OpenStreetMap'dan yuklab oladi
@@ -504,7 +504,9 @@ async function needEv(rows){if(rows.some(r=>r[4]&&r[4].includes("ev")&&/^[nwr]/.
 function pick(cb){const t=T_(),m=$("#map");if(!map)return cb(null);scrollTo(0,0);m.scrollIntoView({block:"center"});if(st.pos)map.setView(st.pos,17,{animate:false});else if(map.getZoom()<14)map.setZoom(14,{animate:false});const c=document.createElement("div");c.id="pkc";c.innerHTML=ic("pin");m.append(c);const b=document.createElement("div");b.id="pkb";b.innerHTML=`<p>${t.pkT}</p><button class="btn">${t.pkN}</button><button class="btn y">${t.pkY}</button>`;document.body.append(b);const [n,y]=b.querySelectorAll("button"),end=v=>{c.remove();b.remove();cb(v)};n.onclick=()=>end(null);y.onclick=()=>{const p=map.getCenter();end([+p.lat.toFixed(6),+p.lng.toFixed(6)])};y.focus({preventScroll:true})}
 function setCc(c){if(c!=="kg"&&c!=="uz")return;st.cc=c;LS.set("bk_cc",c);st.pos=null;if(typeof meMarker!=="undefined"&&meMarker){meMarker.remove();meMarker=null}$("#dist").value="";staticText();tumans();if(map)map.setView(CEN(),12,{animate:false});loadStations()}
 async function loadStations(){st.load="loading";render();
-try{const r=await fetch("/api/stations?cc="+st.cc);if(r.ok){const j=await r.json();if(j&&j.s&&j.s.length){setStations(j.s);if(st.cc==="uz")needEv(j.s);return}if(st.cc!=="uz"&&j&&j.s){setStations([]);toast(T_().kgNone);return}}}catch(e){}
+// Admin xaritada hamma davlat shoxobchalarini birga ko'radi. Oddiy foydalanuvchi faqat o'z davlatinikini.
+if(st.all){try{const L=await Promise.all(["uz","kg"].map(c=>fetch("/api/stations?cc="+c).then(r=>r.ok?r.json():{s:[]}).catch(()=>({s:[]})))),rows=L.flatMap(j=>j&&j.s||[]);if(rows.length){setStations(rows);needEv(rows);return}}catch(e){}}
+const was=st.all;try{const r=await fetch("/api/stations?cc="+st.cc);if(r.ok){const j=await r.json();if(st.all&&!was)return;if(j&&j.s&&j.s.length){setStations(j.s);if(st.cc==="uz")needEv(j.s);return}if(st.cc!=="uz"&&j&&j.s){setStations([]);toast(T_().kgNone);return}}}catch(e){}
 if(st.cc!=="uz"){st.load="fail";render();return} // OpenStreetMap'dan to'g'ridan-to'g'ri olish faqat O'zbekiston uchun
 const c=LS.get("bk_osm2",null);if(c&&c.s&&c.s.length&&Date.now()-c.at<7*864e5){setStations(c.s);return}
 try{const rows=await window.BakdoshOSM.fetchLive();if(!rows.length)throw 0;LS.set("bk_osm2",{at:Date.now(),s:rows});setStations(rows)}
@@ -522,6 +524,8 @@ const statsData=()=>{const cc=ccHere();return FUELS.map(f=>{const a=S.filter(s=>
 const at0=()=>st.pos||viewCenter();
 const BK=window.BK={vow,raw:{all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+(soft(z)?"? · "+T_().unv:"")+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
  near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
+// Kabinet profilni olgach chaqiradi: admin bo'lsa xarita hamma davlat shoxobchalarini ko'rsatadi
+BK.onMe=j=>{if(j&&j.admin&&!st.all){st.all=true;loadStations()}};
 staticText();theme();render();loadStations();document.addEventListener("DOMContentLoaded",()=>{initMap();if(S.length){pins();render()}});setInterval(render,60000);
 function live(d){db=d;st.db=st.got=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
