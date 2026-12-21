@@ -12,7 +12,7 @@ export default c.handler(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") throw new c.Bad("POST kerak", "method", 405);
   const b = req.body || {}, send = x => res.status(200).json(x);
-  if (b.do === "join") { person(b, true); const phone = phoneOf(b.phone ?? b.login); if (!phone) throw new c.Bad("Telefon raqamingizni to'liq yozing, masalan +998 90 123 45 67", "field");
+  if (b.do === "join") { const phone = phoneOf(b.phone ?? b.login); person(b, true, phone); if (!phone) throw new c.Bad("Telefon raqamingizni to'liq yozing, masalan +998 90 123 45 67 yoki +996 555 123 456", "field");
     const r = await join(req, res, { ...b, login: b.login ?? phone }, uid => act(uid, { ...b, do: "register" }, null, phone)); return send(r.old ? await profile(r.old) : r); }
   if (b.do === "login") return send(await profile(await enter(req, res, b)));
   if (b.do === "recover") { const r = await recover(req, res, b); return send({ ...(await profile(r.uid)), code: r.code }); }
