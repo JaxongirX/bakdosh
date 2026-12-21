@@ -364,7 +364,7 @@ const fits=s=>{if(!CH0&&!any)return true;if((CH0||any)&&km(zr[0],zr[1],s.la,s.lo
 const all=S.filter(s=>has(s)&&(!Q||hit(s))&&(!st.rad||km(zr[0],zr[1],s.la,s.lo)<=st.rad)&&fits(s));
 // "Hammasi"da eng yangi xabar qaysi yoqilg'iga tegishli bo'lsa, o'sha ko'rsatiladi
 const stat=s=>{if(!A)return{...status(s.id,st.fuel),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
-const act=new Set(st.reports.map(r=>r.sid));
+const act=new Set(st.reports.map(r=>r.sid).filter(i=>SI.has(i)));
 if(layer){const top=[],show=new Set(all.map(s=>s.id));for(const s of S){const m=MK.get(s.id);if(!show.has(s.id)){if(layer.hasLayer(m))layer.removeLayer(m);continue}
 const x=stat(s);m.options.soft=soft(x);m.setStyle({fillColor:dot(s,x),radius:pinR(s,x)});if(!layer.hasLayer(m))layer.addLayer(m);if(x.at&&soft(x))m.bringToFront();else if(x.at)top.push(m)}top.forEach(m=>m.bringToFront())}
 const prices=s=>(A?FUELS:[st.fuel]).map(f=>price(s.id,f)).filter(Boolean);
@@ -497,7 +497,6 @@ function setStations(rows){S=rows.filter(r=>(r[9]||"uz")===st.cc).map(r=>({id:r[
 pins();st.load="ok";render()}
 function pins(){if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=new Pin([s.la,s.lo],{radius:9,fillColor:COL.none,ev:isEv(s)});m.on("click",()=>pop(s));MK.set(s.id,m)}}}
 // Zaryadlash joylari bazada hali bo'lmasa, server ularni OpenStreetMap'dan yuklab oladi
-// Qirg'iziston shoxobchalari bazada bo'lmasa, server ularni OpenStreetMap'dan bir marta yuklaydi
 // Hozirgi ro'yxatga yangi qatorlarni qo'shadi (zaryadlash va Qirg'iziston bir vaqtda kelsa ham biri ikkinchisini o'chirmaydi)
 function addRows(add){const h=new Set(S.map(x=>x.id));setStations(S.map(x=>[x.id,x.n,x.la,x.lo,x.f,x.b,x.a,x.c,x.pl].concat(x.cc!=="uz"?[x.cc]:[])).concat(add.filter(r=>!h.has(r[0]))))}
 async function needEv(rows){if(rows.some(r=>r[4]&&r[4].includes("ev")&&/^[nwr]/.test(r[0])))return;try{const j=await(await fetch("/api/stations?load=ev")).json();if(j.s&&j.s.length)addRows(j.s)}catch(e){}}
