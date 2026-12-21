@@ -36,8 +36,9 @@ function convert(json,cc){const out=[],seen=new Set();for(const e of (json&&json
 const KEYS=["name","name:uz","name:ru","name:en","name:ky","brand","operator","description","addr:street","addr:housenumber","addr:city","fuel:cng","fuel:lpg","fuel:octane_80","fuel:octane_91","fuel:octane_92","fuel:octane_95","fuel:diesel"];
 const SOCK=["gb_dc","gbt_dc","gb_t_dc","gb_ac","gbt_ac","gb_t_ac","gbt","gb_t","type2_combo","ccs2","chademo","type2","type2_cable","type1","tesla_supercharger"];
 const EVKEYS=[...KEYS.filter(k=>!k.startsWith("fuel:")),"amenity","maxpower","charging_station:output",...SOCK.flatMap(k=>["socket:"+k,"socket:"+k+":output"])];
-// O'zbekiston chegarasi: relation 196240. Boshqa davlat chegarasi ISO kodi bo'yicha topiladi (Qirg'iziston: KG).
-const COUNTRY={uz:"<https://www.openstreetmap.org/relation/196240> geo:hasGeometry/geo:asWKT ?a .",kg:'?r k:ISO3166-1 "KG" . ?r k:admin_level "2" . FILTER(STRSTARTS(STR(?r),"https://www.openstreetmap.org/relation/")) ?r geo:hasGeometry/geo:asWKT ?a .'};
+// Davlat chegaralari: O'zbekiston relation 196240, Qirg'iziston relation 178009.
+// (QLever'da admin_level son sifatida saqlanadi, shuning uchun teg bo'yicha qidirish natija bermadi.)
+const COUNTRY={uz:"<https://www.openstreetmap.org/relation/196240> geo:hasGeometry/geo:asWKT ?a .",kg:"<https://www.openstreetmap.org/relation/178009> geo:hasGeometry/geo:asWKT ?a ."};
 const sparql=(kind,keys,cc="uz")=>`PREFIX k: <https://www.openstreetmap.org/wiki/Key:>
 PREFIX geo: <http://www.opengis.net/ont/geosparql#>
 PREFIX geof: <http://www.opengis.net/def/function/geosparql/>
@@ -49,11 +50,11 @@ SELECT ?s (geof:centroid(?w) AS ?c) ?p ?o WHERE {
 function fromSparql(j,cc){const by=new Map();for(const b of j.results.bindings){const u=/\/(node|way|relation)\/(\d+)$/.exec(b.s.value),c=/POINT\s*\(([-\d.]+) ([-\d.]+)\)/i.exec(b.c&&b.c.value||"");if(!u||!c)continue;
  let e=by.get(b.s.value);if(!e)by.set(b.s.value,e={type:u[1],id:u[2],lat:+c[2],lon:+c[1],tags:{}});if(b.p&&b.o)e.tags[b.p.value.split("Key:")[1]]=b.o.value}
  return convert({elements:[...by.values()]},cc)}
-async function qlever(query,min,cc){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),25000);try{const r=await fetch("https://qlever.dev/api/osm-planet",{method:"POST",body:new URLSearchParams({query}),headers:{Accept:"application/sparql-results+json"},signal:ac.signal});
+async function qlever(query,min,cc,ms=25000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch("https://qlever.dev/api/osm-planet",{method:"POST",body:new URLSearchParams({query}),headers:{Accept:"application/sparql-results+json"},signal:ac.signal});
  if(!r.ok)throw new Error("QLever "+r.status);const rows=fromSparql(await r.json(),cc);if(rows.length<min)throw new Error("QLever: "+rows.length);return rows}finally{clearTimeout(tm)}}
 const fetchQlever=()=>qlever(sparql("fuel",KEYS),500);
 // Qirg'iziston shoxobchalari (taxminan 800 ta, OpenStreetMap'da hammasi bo'lmasligi mumkin). Overpass zaxirada.
-async function fetchKg(){let last;try{return await qlever(sparql("fuel",KEYS,"kg"),50,"kg")}catch(e){last=e}
+async function fetchKg(){let last;try{return await qlever(sparql("fuel",KEYS,"kg"),50,"kg",90000)}catch(e){last=e}
  for(const u of MIRRORS){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),30000);try{const r=await fetch(u,{method:"POST",body:new URLSearchParams({data:'[out:json][timeout:60];area["ISO3166-1"="KG"][admin_level=2]->.a;(node["amenity"="fuel"](area.a);way["amenity"="fuel"](area.a););out center tags;'}),signal:ac.signal});
   if(!r.ok)throw new Error(u+" "+r.status);const rows=convert(await r.json(),"kg");if(rows.length)return rows}catch(e){last=e}finally{clearTimeout(tm)}}throw last||new Error("bo'sh")}
 async function fetchEv(){let last;try{return await qlever(sparql("charging_station",EVKEYS),1)}catch(e){last=e}
