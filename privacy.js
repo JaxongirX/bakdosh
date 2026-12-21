@@ -1,0 +1,2 @@
+(()=>{const T={uz:"Bakdosh: ma'lumotlaringiz",ru:"Bakdosh: ваши данные",en:"Bakdosh: your data"};function set(l){document.querySelectorAll("[data-s]").forEach(s=>s.hidden=s.dataset.s!==l);document.querySelectorAll("[data-l]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.l===l));document.documentElement.lang=l;document.title=T[l]}
+let l="";try{l=JSON.parse(localStorage.getItem("bk_lang"))}catch(e){}l=l||navigator.language.slice(0,2);set(T[l]?l:"uz");document.querySelector("nav").onclick=e=>{const b=e.target.closest("[data-l]");if(b)set(b.dataset.l)}})()
