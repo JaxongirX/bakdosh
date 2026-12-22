@@ -81,7 +81,9 @@ const nav=document.createElement("nav"),cab=document.createElement("section");na
 const IC=['<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.500z"/><path d="M9 4v13M15 6.500v13"/>','<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>','<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'];
 IC.splice(1,0,'<path d="M5 4h11v16H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1zM16 9h4v9a2 2 0 0 1-4 0M7.500 8h5M7.500 12h5M7.500 16h3"/>','<path d="M5 5h14a1.500 1.500 0 0 1 1.500 1.500v9A1.500 1.500 0 0 1 19 17h-7l-5 4v-4H5a1.500 1.500 0 0 1-1.500-1.500v-9A1.500 1.500 0 0 1 5 5zM8 9.500h8M8 12.700h5"/>');
 const NV=["map","chat","news","route","me"],NI=[IC[0],IC[2],IC[1],'<circle cx="6" cy="18.500" r="2"/><circle cx="17" cy="5.500" r="2.500"/><path d="M8 18.500h7.500a3 3 0 0 0 0-6.500h-5a2.800 2.800 0 0 1 0-5.500H14"/>',IC[4]];let pf="";let nw=null,room=null,help=null,unread=0,timer=0,chErr="";let view="map",page=null,form=null,me=null,feats=null,busy=false,err="",loaded=false;
-const t=()=>L[BK.st.lang]||(BK.st.lang==="ky"?L.ru:L.uz),tg=()=>window.Telegram&&window.Telegram.WebApp,init=()=>(tg()&&tg().initData)||"",fn=f=>BK.fuel(f)[0],un=f=>BK.fuel(f)[1];
+// Qirg'iz, qozoq, tojik: lang/*.js dan, yetishmagan matn ruschadan
+for(const l of ["ky","kk","tg"])L[l]={...L.ru,...(window.BKX&&BKX[l]&&BKX[l].cab)};
+const t=()=>L[BK.st.lang]||L.uz,tg=()=>window.Telegram&&window.Telegram.WebApp,init=()=>(tg()&&tg().initData)||"",fn=f=>BK.fuel(f)[0],un=f=>BK.fuel(f)[1];
 const money=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g," "),today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),dm=d=>{const [y,m,k]=d.split("-");return k+"."+m+"."+y};
 const webF=v=>{try{if(v===undefined)return localStorage.getItem("bk_web")==="1";v?localStorage.setItem("bk_web","1"):localStorage.removeItem("bk_web")}catch(e){}return web=!!v};let web=false,mode="join",rcode="",notes=[],mine=null;const told=new Set();web=webF()===true;
 const signed=()=>!!init()||web;
@@ -221,7 +223,7 @@ const ntx=d=>(t().nt[d.k]||(()=>""))(d.fuel,d.name||"");
 const sndOn=()=>{try{return localStorage.getItem("bk_snd")!=="0"}catch(e){return true}};let au=null;
 const wake=()=>{try{au=au||new(window.AudioContext||window.webkitAudioContext)();if(au.state!=="running")au.resume()}catch(e){}};
 document.addEventListener("pointerdown",wake,{passive:true});
-function voice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=p=>v.find(x=>x.lang.toLowerCase().replace("_","-").startsWith(p));return BK.st.lang==="ru"?f("ru"):BK.st.lang==="en"?f("en"):f("uz")||f("tr")}
+function voice(){const v=window.speechSynthesis?speechSynthesis.getVoices():[],f=p=>v.find(x=>x.lang.toLowerCase().replace("_","-").startsWith(p));const l=BK.st.lang;return l==="uz"?f("uz")||f("tr"):l==="ru"||l==="en"?f(l):f(l)||f("ru")}
 if(window.speechSynthesis)try{speechSynthesis.getVoices()}catch(e){}
 function alarm(say){if(!sndOn())return;try{navigator.vibrate&&navigator.vibrate([400,150,400,150,700])}catch(e){}BK.haptic("success");
  if(au&&au.state==="running"){const t0=au.currentTime+.05;[[660,0],[880,.18],[1175,.36],[880,.8],[1175,.98]].forEach(([f,d])=>{const s=au.createOscillator(),g=au.createGain();s.type="triangle";s.frequency.value=f;g.gain.setValueAtTime(.0001,t0+d);g.gain.exponentialRampToValueAtTime(.5,t0+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+d+.3);s.connect(g).connect(au.destination);s.start(t0+d);s.stop(t0+d+.32)})}

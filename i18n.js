@@ -56,10 +56,12 @@ const M={
 const N={"Yoqilg'i sarfi":["Расход топлива","Fuel use"],"Yil":["Год","Year"],"Dvigatel hajmi":["Объём двигателя","Engine size"],"Quvvat":["Мощность","Power"],"Bak hajmi":["Объём бака","Tank size"],"Gaz balloni":["Газовый баллон","Gas cylinder"],"Yurgan yo'li":["Пробег","Mileage"],"Moy hajmi":["Объём масла","Oil volume"],"Shina bosimi":["Давление в шинах","Tyre pressure"],"Akkumulyator":["Аккумулятор","12V battery"],"Batareya":["Батарея","EV battery"],"Miqdor":["Количество","Amount"],"Summa":["Сумма","Total"],"Joylashuv":["Место","Location"],"Sana":["Дата","Date"]};
 const P={"Toshkent":["Ташкент","Tashkent"],"Bishkek":["Бишкек","Bishkek"],"Chuy":["Чуйская область","Chuy Region"],"O'sh":["Ош","Osh"],"Jalolobod":["Джалал-Абад","Jalal-Abad"],"Botken":["Баткен","Batken"],"Issiqko'l":["Иссык-Куль","Issyk-Kul"],"Narin":["Нарын","Naryn"],"Talas":["Талас","Talas"],"Toshkent viloyati":["Ташкентская область","Tashkent Region"],"Andijon":["Андижан","Andijan"],"Buxoro":["Бухара","Bukhara"],"Farg'ona":["Фергана","Fergana"],"Jizzax":["Джизак","Jizzakh"],"Namangan":["Наманган","Namangan"],"Navoiy":["Навои","Navoi"],"Qashqadaryo":["Кашкадарья","Kashkadarya"],"Qoraqalpog'iston":["Каракалпакстан","Karakalpakstan"],"Samarqand":["Самарканд","Samarkand"],"Sirdaryo":["Сырдарья","Syrdarya"],"Surxondaryo":["Сурхандарья","Surkhandarya"],"Xorazm":["Хорезм","Khorezm"],
 "Chilonzor":["Чиланзар","Chilanzar"],"Yunusobod":["Юнусабад","Yunusabad"],"Mirzo Ulug'bek":["Мирзо-Улугбек","Mirzo Ulugbek"],"Yakkasaroy":["Яккасарай","Yakkasaray"],"Sergeli":["Сергели","Sergeli"],"Shayxontohur":["Шайхантахур","Shaykhantakhur"],"Olmazor":["Алмазар","Almazar"],"Yashnobod":["Яшнабад","Yashnabad"],"Mirobod":["Мирабад","Mirabad"],"Uchtepa":["Учтепа","Uchtepa"],"Bektemir":["Бектемир","Bektemir"],"Yangihayot":["Янгихаёт","Yangikhayot"],"Qarshi":["Карши","Karshi"],"Guliston":["Гулистан","Gulistan"],"Termiz":["Термез","Termez"],"Urganch":["Ургенч","Urgench"],"Nukus":["Нукус","Nukus"]};
-const i=l=>l==="ru"||l==="ky"?0:l==="en"?1:-1;
+const i=l=>l==="ru"||l==="ky"||l==="kk"||l==="tg"?0:l==="en"?1:-1;
+// Qirg'iz, qozoq, tojik tarjimalari lang/*.js da (BKX[l].err). Topilmasa, ruschasi chiqadi.
+const X=l=>{const b=globalThis.BKX&&globalThis.BKX[l];return b&&b.err};
 globalThis.BKI={place:(s,l)=>i(l)<0||!P[s]?s:P[s][i(l)],
- err(s,l){const k=i(l);if(k<0||!s)return s;if(M[s])return M[s][k];
-  let m=/^(.+): ([\d.]+) dan ([\d.]+) gacha bo'lsin$/.exec(s);if(m&&N[m[1]])return N[m[1]][k]+(k?`: from ${m[2]} to ${m[3]}`:`: от ${m[2]} до ${m[3]}`);
-  m=/^(.+) noto'g'ri$/.exec(s);if(m&&N[m[1]])return N[m[1]][k]+(k?" is invalid":": неверно");
-  return k?"That didn't work, try again":"Не получилось, попробуйте ещё раз"}};
+ err(s,l){const k=i(l);if(k<0||!s)return s;const x=X(l);if(x&&x.m[s])return x.m[s];if(M[s])return M[s][k];
+  let m=/^(.+): ([\d.]+) dan ([\d.]+) gacha bo'lsin$/.exec(s);if(m&&N[m[1]])return x?x.range(x.fld[m[1]]||N[m[1]][0],m[2],m[3]):N[m[1]][k]+(k?`: from ${m[2]} to ${m[3]}`:`: от ${m[2]} до ${m[3]}`);
+  m=/^(.+) noto'g'ri$/.exec(s);if(m&&N[m[1]])return x?x.bad(x.fld[m[1]]||N[m[1]][0]):N[m[1]][k]+(k?" is invalid":": неверно");
+  return x?x.fail:k?"That didn't work, try again":"Не получилось, попробуйте ещё раз"}};
 })();
