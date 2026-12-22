@@ -11,7 +11,26 @@ globalThis.BKT = (() => {
   const HOUR = 36e5, TTL = 14 * 24 * HOUR, FAR = Date.UTC(2026, 11, 20, 10);
   // Bozordagi narx oralig'i (so'm), 2026-yil dekabr. Undan tashqaridagi narx qabul qilinmaydi va ko'rsatilmaydi. Bozor o'zgarsa, shu yerni yangilang.
   const RANGE = { metan: [4500, 7500], propan: [7000, 16000], ai80: [8000, 15000], ai92: [10000, 20500], ai95: [13000, 25000], diesel: [12000, 23000], ev: [500, 10000] };
-  const fair = (fuel, p) => { const r = RANGE[fuel]; return !!r && p >= r[0] && p <= r[1]; };
+  // Qirg'iziston: narx tiyinda saqlanadi (1 som = 100 tiyin), chunki u yerda narx tiyingacha yoziladi (87.90 som).
+  // Bishkekdagi chegaralangan narx, 2026-yil sentabr: AI-92 87.90, dizel 99.90, propan 48.80 som. Bozor o'zgarsa, shu yerni yangilang.
+  const RANGES = { uz: RANGE, kg: { metan: [2000, 7000], propan: [3000, 8000], ai80: [5000, 11000], ai92: [6000, 12500], ai95: [7000, 14000], diesel: [7000, 14000], ev: [300, 5000] } };
+  /** Davlat berilsa, faqat o'sha davlat oralig'i. Berilmasa (eski yozuvlar, umumiy ro'yxat), istalgan davlatnikiga mos kelsa yetadi. */
+  const fair = (fuel, p, cc) => (cc ? [RANGES[cc] || RANGE] : Object.values(RANGES)).some(R => { const r = R[fuel]; return !!r && p >= r[0] && p <= r[1]; });
+  const range = (fuel, cc) => (RANGES[cc] || RANGE)[fuel];
+  /** Narxni ko'rsatish: O'zbekistonda butun so'm (5 900), Qirg'izistonda som va tiyin (87.90). */
+  const fmt = (p, cc) => cc === "kg" ? (p / 100).toFixed(2) : Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  const CUR = { uz: { uz: "so'm", ru: "сум", en: "UZS", ky: "сум", kk: "сум", tg: "сӯм" }, kg: { uz: "som", ru: "сом", en: "KGS", ky: "сом", kk: "сом", tg: "сом" } };
+  const cur = (cc, lang) => (CUR[cc] || CUR.uz)[lang] || (CUR[cc] || CUR.uz).ru;
+  /** Haydovchi yozgan narxni o'qiydi. O'zbekistonda "5 900" yoki "5.900" = 5900 so'm. Qirg'izistonda "87.90" yoki "87,9" = 8790 tiyin. Tushunilmasa 0. */
+  function parse(v, cc) {
+    const x = String(v ?? "").trim();
+    if (cc === "kg") {
+      const m = /^(\d{1,3})(?:[.,](\d{1,2}))?\s*(?:som|сом|kgs)?$/i.exec(x);
+      return m ? Number(m[1]) * 100 + Number((m[2] || "0").padEnd(2, "0")) : 0;
+    }
+    const m = /^(\d{1,3}(?:[ ., ]\d{3})+|\d+)\s*(?:so['‘’ʻ`]?m|sum|сум)?$/i.exec(x);
+    return m ? Number(m[1].replace(/\D/g, "")) : 0;
+  }
   let sig = [], memo = new Map();
   /** id -> {v: "ok"|"wait"|"gone", ok, bad} */
   function all(d) {
@@ -60,11 +79,11 @@ globalThis.BKT = (() => {
     return { k, was, recent, at: last.at, qi: k === "no" || k === "old" && no > yes ? null : qi, v };
   }
   /** Eng oxirgi ishonchli narx; undan keyin yozilgan, hali tasdiqlanmagani `next` da turadi. */
-  function price(d, sid, fuel, now = Date.now()) {
-    const a = d.prices.filter(p => p.sid === sid && p.fuel === fuel && fair(fuel, p.p) && now - p.at < TTL && of(d, p).v !== "gone").sort((x, y) => y.at - x.at);
+  function price(d, sid, fuel, now = Date.now(), cc = "uz") {
+    const a = d.prices.filter(p => p.sid === sid && p.fuel === fuel && fair(fuel, p.p, cc) && now - p.at < TTL && of(d, p).v !== "gone").sort((x, y) => y.at - x.at);
     if (!a.length) return null;
-    const full = p => ({ ...p, ...of(d, p) }), i = a.findIndex(p => of(d, p).v === "ok"), m = a[Math.max(i, 0)];
+    const full = p => ({ ...p, ...of(d, p), cc }), i = a.findIndex(p => of(d, p).v === "ok"), m = a[Math.max(i, 0)];
     return { ...full(m), next: i > 0 && a[0].p !== m.p ? full(a[0]) : null };
   }
-  return { of, status, price, fair, RANGE };
+  return { of, status, price, fair, RANGE, RANGES, range, fmt, cur, parse };
 })();

@@ -19,21 +19,26 @@ async function enrich(rows) {
   return rows.filter(r => r.locked || !N.skip(r.name, r.brand)).map(r => r.fuels || r.locked ? r : { ...r, fuels: [...new Set([...(told.get(r.id) || []), ...N.fuels(r.name, r.brand, r.lat, r.lon)])].join(",") });
 }
 export default handler(async (req, res) => {
-  if (new URL(req.url, "http://x").searchParams.get("load") === "ev") {
+  const load = new URL(req.url, "http://x").searchParams.get("load");
+  if (load === "ev") {
     const have = await q("SELECT 1 FROM stations WHERE id ~ '^[nwr]' AND fuels='ev' LIMIT 1");
     let list = null, why = "";
     if (!have.length) try { list = await loadEv(); } catch (e) { why = e.message; console.error("ev", e.message); }
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ s: list || [], ...(why && { why: why.slice(0, 120) }) });
   }
+  // Har bir davlat faqat o'z shoxobchalarini oladi: ?cc=kg Qirg'iziston, aks holda O'zbekiston.
+  // Qirg'iziston shoxobchalari faqat admin paneldagi tugma bilan bazaga yuklanadi.
+  const cc = new URL(req.url, "http://x").searchParams.get("cc") === "kg" ? "kg" : "uz";
   let s = [];
   try {
-    s = (await enrich(await q("SELECT * FROM stations WHERE NOT hidden"))).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city, r.plugs]);
+    s = (await enrich(await q("SELECT * FROM stations WHERE NOT hidden AND cc=$1", [cc]))).map(r => [r.id, r.name, r.lat, r.lon, r.fuels ? r.fuels.split(",") : [], r.brand, r.addr, r.city, r.plugs].concat(r.cc && r.cc !== "uz" ? [r.cc] : [])); // 10-ustun: davlat, faqat O'zbekistondan boshqasida
   } catch (e) { if (e.code !== "NO_DB" && e.code !== "42P01") console.error(e); }
   if (s.length) {
     res.setHeader("Cache-Control", "public, s-maxage=600, stale-while-revalidate=86400");
     return res.status(200).json({ s });
   }
+  if (cc !== "uz") { res.setHeader("Cache-Control", "public, s-maxage=60"); return res.status(200).json({ s: [] }); }
   try { s = await globalThis.BakdoshOSM.fetchQlever(); } catch (e) {
     console.error("osm", e.message);
     res.setHeader("Cache-Control", "public, s-maxage=60"); // cheklovga tushmaslik uchun tez-tez so'ramaymiz
