@@ -39,3 +39,5 @@ Tokenni hech qachon GitHub'ga yozmang.
 ## Rasm va shrift
 
 `/vendor/` bir yil, rasmlar 30 kun brauzerda saqlanadi. Ularni almashtirganda fayl nomini ham yangilang, aks holda eski ko'rinish qoladi. `hero-m.*` telefon uchun `hero.*` ning kesilgan nusxasi.
+
+Muqova davlatga qarab almashadi: `hero.*` O'zbekiston (va davlat aniqlanmaganda), `hero-kg.*` Qirg'iziston. Yangi davlat uchun `hero-<kod>.*` va `hero-<kod>-m.*` rasmlarini qo'shing, kodni `country.js` dagi `HERO` ro'yxatiga va `index.html` dagi `:root[data-cc=kg] .hero` qoidalari yoniga yozing.

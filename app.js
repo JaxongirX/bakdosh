@@ -109,7 +109,7 @@ const urlLang=()=>{const l=pickLang(new URLSearchParams(location.search).get("l"
 const st={lang:urlLang()||LS.get("bk_lang",null)||pickLang(navigator.language)||"uz",fuel:LS.get("bk_fuel","all"),sf:null,rad:0,find:"",hi:null,sort:LS.get("bk_fuel","all")==="all"?"near":LS.get("bk_sort","near"),flt:{},
 reports:LS.get("bk_reports",[]),confirms:LS.get("bk_confirms",[]),prices:LS.get("bk_prices",[]),uid:LS.get("bk_uid",null),sel:null,pos:null,subs:LS.get("bk_subs",{}),seen:{},db:false,load:"loading"};
 // Davlat: har kim faqat o'z davlati shoxobchalarini ko'radi. ?c=kg havolasi, saqlangan tanlov, yoki qirg'iz tili.
-{const c=new URLSearchParams(location.search).get("c");if(c==="kg"||c==="uz")LS.set("bk_cc",c);st.cc=LS.get("bk_cc",null)||(st.lang==="ky"?"kg":"uz")}
+{const c=new URLSearchParams(location.search).get("c");if(c==="kg"||c==="uz")LS.set("bk_cc",c);st.cc=LS.get("bk_cc",null)||(st.lang==="ky"?"kg":"uz");window.BKHero&&BKHero(st.cc)}
 const CEN=()=>st.cc==="kg"?[42.8746,74.5698]:CENTER;
 if(st.fuel!=="all"&&!FUELS.includes(st.fuel))st.fuel="all";
 if(!st.uid){st.uid="l"+Math.random().toString(36).slice(2,10);LS.set("bk_uid",st.uid)}
@@ -352,7 +352,7 @@ function addRows(add){const h=new Set(S.map(x=>x.id));setStations(S.map(x=>[x.id
 async function needEv(rows){if(rows.some(r=>r[4]&&r[4].includes("ev")&&/^[nwr]/.test(r[0])))return;try{const j=await(await fetch("/api/stations?load=ev")).json();if(j.s&&j.s.length)addRows(j.s)}catch(e){}}
 // Xaritadan joy tanlash
 function pick(cb){const t=T_(),m=$("#map");if(!map)return cb(null);scrollTo(0,0);m.scrollIntoView({block:"center"});if(st.pos)map.setView(st.pos,17,{animate:false});else if(map.getZoom()<14)map.setZoom(14,{animate:false});const c=document.createElement("div");c.id="pkc";c.innerHTML=ic("pin");m.append(c);const b=document.createElement("div");b.id="pkb";b.innerHTML=`<p>${t.pkT}</p><button class="btn">${t.pkN}</button><button class="btn y">${t.pkY}</button>`;document.body.append(b);const [n,y]=b.querySelectorAll("button"),end=v=>{c.remove();b.remove();cb(v)};n.onclick=()=>end(null);y.onclick=()=>{const p=map.getCenter();end([+p.lat.toFixed(6),+p.lng.toFixed(6)])};y.focus({preventScroll:true})}
-function setCc(c){if(c!=="kg"&&c!=="uz")return;st.cc=c;LS.set("bk_cc",c);st.pos=null;if(typeof meMarker!=="undefined"&&meMarker){meMarker.remove();meMarker=null}$("#dist").value="";staticText();tumans();if(map)map.setView(CEN(),12,{animate:false});loadStations()}
+function setCc(c){if(c!=="kg"&&c!=="uz")return;st.cc=c;LS.set("bk_cc",c);window.BKHero&&BKHero(c);st.pos=null;if(typeof meMarker!=="undefined"&&meMarker){meMarker.remove();meMarker=null}$("#dist").value="";staticText();tumans();if(map)map.setView(CEN(),12,{animate:false});loadStations()}
 async function loadStations(){st.load="loading";render();
 // Admin xaritada hamma davlat shoxobchalarini birga ko'radi. Oddiy foydalanuvchi faqat o'z davlatinikini.
 if(st.all){try{const L=await Promise.all(["uz","kg"].map(c=>fetch("/api/stations?cc="+c).then(r=>r.ok?r.json():{s:[]}).catch(()=>({s:[]})))),rows=L.flatMap(j=>j&&j.s||[]);if(rows.length){setStations(rows);needEv(rows);return}}catch(e){}}
