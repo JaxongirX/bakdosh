@@ -191,7 +191,15 @@ $("#flt").innerHTML=`<div class="fr" role="group" aria-label="${t.flT}">${["near
 function showAll(){if(!map||!LV.length||!(st.sort==="cheap"||Object.values(st.flt).some(Boolean))||LV.some(v=>inView(v.s)))return;map.fitBounds(LV.slice(0,8).map(v=>[v.s.la,v.s.lo]),{padding:[40,40],maxZoom:14,animate:false})}
 function setSort(k){if(k==="cheap"&&st.fuel==="all"){const c=st.pos||viewCenter(),mine=BK.carFuels?BK.carFuels():[],n=f=>cheapest(f,c).length,f=mine.find(n)||FUELS.map(f=>[n(f),f]).sort((a,b)=>b[0]-a[0]).find(z=>z[0])?.[1];if(f){st.fuel=f;LS.set("bk_fuel",f);toast(fuelName(f)+": "+T_().bsF.toLowerCase())}}
 st.sort=k;LS.set("bk_sort",k);render();showAll()}
+// Narx yozilayotganda sahifa qayta chizilmaydi: telefonda klaviatura ochilsa xarita o'lchami o'zgarib render() chaqiriladi,
+// oyna qayta chizilsa maydon fokusdan chiqib klaviatura yopiladi va ekran sakraydi. Kechiktirilgan chizish fokus ketgach bajariladi.
+let late=false;const typing=()=>{const a=document.activeElement;return!!a&&a.id==="pin"},pinOff=()=>{if(typing())document.activeElement.blur()};
+// Kutish kerak: darrov chizilsa, bosilayotgan tugma "click" kelguncha yo'qolib qoladi
+document.addEventListener("focusout",e=>{if(e.target.id==="pin")setTimeout(()=>{if(late&&!typing())render()},400)});
+// Klaviatura maydonni yopib qo'ysa, faqat oynaning o'zi suriladi
+if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!typing())return;const v=visualViewport,d=$("#pform").getBoundingClientRect().bottom+12-v.offsetTop-v.height;if(d>0)$("#sheet").scrollTop+=d});
 function render(){
+if(typing()){late=true;return}late=false;
 const t=T_();
 legend();
 $("#fuels").innerHTML=`<button class="chip" data-f="all" aria-pressed="${st.fuel==="all"}">${ic("flame")}<span class="lo">${t.allF}</span><span class="sh2">${t.all}</span></button>`+FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}"><i${CH[f][1]==="pump"||CH[f][1]==="tank"?"":" class=f"} style="color:${CH[f][0]}">${ic(CH[f][1])}</i><span>${fuelName(f)}<small>${t.cs[FUELS.indexOf(f)]}</small></span></button>`).join("");
@@ -261,7 +269,7 @@ ${p?"":refHTML(s,st.sf)||avgHTML(s,st.sf)}<form class="prow" id="pform"><input i
 $("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
 try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.show()}catch(e){}
 }
-function closeSheet(){st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
+function closeSheet(){pinOff();st.sel=null;$("#sheet").classList.remove("on");try{const tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.BackButton)tg.BackButton.hide()}catch(e){}}
 function save(kind,obj){
 if(db){db.doc(kind+"/"+obj.id).set(obj).catch(e=>{if(e&&(e.code==="far"||e.code==="noloc"))spotAt=0;if(e&&e.code==="reg"&&BK.needReg)BK.needReg();toast(e&&(["reg","blocked","far","noloc","price"].includes(e.code))?e.message:e&&e.code==="limit"?T_().limit:e&&e.code==="auth"?T_().needTg:T_().saveErr);haptic("error")});return}
 st[kind].push(obj);const cut=Date.now()-864e5,pcut=Date.now()-14*864e5;
@@ -289,7 +297,7 @@ save("reports",{id:nid("r"),sid,fuel:f,s,q:s==="bor"?q:null,at:now,uid:st.uid,ge
 async function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,sf=st.sf,now=Date.now(),cc=(SI.get(sid)||{}).cc||"uz",kg=cc==="kg",v=kg?BKT.parse(raw,"kg"):Number(String(raw).replace(/[^\d]/g,""));
 if(!v){toast(kg?t.priceBadK:t.priceBad);haptic("error");return}if(!BKT.fair(st.sf,v,cc)){toast((kg?t.badK:t.badP)(fuelName(st.sf),...BKT.range(st.sf,cc).map(x=>BKT.fmt(x,cc))));haptic("error");return}
 if(st.prices.some(p=>my(p)&&p.sid===sid&&p.fuel===st.sf&&now-p.at<6e5)){toast(t.limit);return}
-if(!await vow())return;save("prices",{id:nid("p"),sid,fuel:sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
+pinOff();if(!await vow())return;save("prices",{id:nid("p"),sid,fuel:sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
 // Shoxobcha yonida turgan odamdan "bormi?" deb so'raydi. Ruxsat berilgan bo'lsagina joyni o'zi aniqlaydi, ruxsat so'ramaydi.
 let nrs=null;const nrX=new Set(),nrHide=()=>{nrs=null;$("#nr").hidden=true};
 async function nearAsk(){if(document.hidden||!cloud||st.load!=="ok"||st.sel||nrs)return;let g=false;try{g=(await navigator.permissions.query({name:"geolocation"})).state==="granted"}catch(e){}
@@ -302,7 +310,7 @@ setInterval(()=>nearAsk().catch(()=>{}),45000);setTimeout(()=>nearAsk().catch(()
 const confirmId=rid=>rid+"_"+String(st.uid).replace(/[^\w-]/g,"");
 function goTo(la,lo,z){if(map)map.setView([la,lo],z);else{st.pos=[la,lo];render()}}
 document.addEventListener("submit",e=>{if(e.target.id==="pform"){e.preventDefault();setPrice($("#pin").value)}});
-document.addEventListener("click",e=>{if(e.target.closest("[data-lsw]")){langToggle(!langOpen());return}if(langOpen()&&!e.target.closest("#lml"))langToggle(false);if(e.target.closest("[data-fav]"))return;const t=e.target.closest("[data-th],[data-srt],[data-fl],[data-lang],[data-top],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-retry],#loc");if(!t)return;
+document.addEventListener("click",e=>{if(e.target.closest("[data-lsw]")){langToggle(!langOpen());return}if(langOpen()&&!e.target.closest("#lml"))langToggle(false);if(e.target.closest("[data-fav]"))return;const t=e.target.closest("[data-th],[data-srt],[data-fl],[data-lang],[data-top],[data-f],[data-sf],[data-s],[data-close],[data-r],[data-sub],[data-c],[data-retry],#loc");if(!t)return;pinOff();
 if(t.hasAttribute("data-th")){const v=dark()?"light":"dark";document.documentElement.dataset.theme=v;LS.set("bk_theme",v);theme();if(BK.onTheme)BK.onTheme();return}
 if(t.dataset.srt){setSort(t.dataset.srt);return}if(t.dataset.fl){if(t.dataset.fl==="x"){st.flt={};st.sort="near";LS.set("bk_sort","near")}else st.flt[t.dataset.fl]=!st.flt[t.dataset.fl];render();showAll();return}
 if(t.dataset.lang){const was=st.lang;st.lang=t.dataset.lang;LS.set("bk_lang",st.lang);staticText();langToggle(false,true);if(was!==st.lang){theme();render();if(BK.onLang)BK.onLang()}}
