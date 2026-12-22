@@ -2,19 +2,4 @@
 <style>body{font:17px/1.5 system-ui,sans-serif;max-width:520px;margin:40px auto;padding:0 16px;color:#14181f}input,button{font:inherit;width:100%;min-height:50px;border-radius:12px;padding:0 14px;box-sizing:border-box}input{border:1px solid #8a93a0;margin:6px 0 12px}button{border:0;background:#ff7a1a;font-weight:700;cursor:pointer}button:disabled{opacity:.5}li{margin:8px 0}.ok{color:#0a7a3f}.bad{color:#b3261e}</style></head><body>
 <h1>Bakdosh: sozlash</h1><p>Buni bir marta bajarasiz. Shoxobchalar ro'yxatini yangilash uchun keyin ham qaytarish mumkin.</p>
 <form id="f"><label>SETUP_KEY (Vercel'ga yozgan parolingiz)<input id="k" type="password" required autocomplete="off"></label><button id="b">Sozlashni boshlash</button></form><ol id="log" aria-live="polite"></ol>
-<script src="osm.js"></script><script type="module">
-const $=s=>document.querySelector(s);
-const line=t=>{const l=document.createElement("li");l.textContent=t+"…";$("#log").append(l);return(x,ok=true)=>{l.textContent=x;l.className=ok?"ok":"bad"}};
-async function api(b){const r=await fetch("/api/setup",{method:"POST",headers:{"Content-Type":"application/json","X-Setup-Key":$("#k").value},body:JSON.stringify(b)});const j=await r.json().catch(()=>({error:"Server javob bermadi (HTTP "+r.status+")"}));
- if(!r.ok)throw Error(j.code==="nodb"?"Baza ulanmagan: Vercel'da Storage bo'limidan Neon ulang va Redeploy qiling":j.error);return j}
-$("#f").onsubmit=async e=>{e.preventDefault();$("#b").disabled=true;$("#log").replaceChildren();let d;
- const step=async(t,fn)=>{d=line(t);d(await fn())};
- try{
-  await step("Baza tayyorlanmoqda",async()=>{await api({do:"db"});return"Baza tayyor"});
-  await step("Bot ulanmoqda",async()=>"Bot ulandi: @"+(await api({do:"bot"})).bot);
-  await step("O'zbekiston shoxobchalari yuklanmoqda (2 daqiqagacha)",async()=>{let L;try{L=await BakdoshOSM.fetchLive()}catch{throw Error("OpenStreetMap javob bermadi. Birozdan keyin shu tugmani yana bosing.")}
-   if(!L.length)throw Error("OpenStreetMap bo'sh javob qaytardi, yana urinib ko'ring.");
-   for(let i=0;i<L.length;i+=1000)await api({do:"stations",list:L.slice(i,i+1000)});return L.length+" ta shoxobcha saqlandi"});
-  line("")("Hammasi tayyor. Botga /start yozing yoki bosh sahifani oching.");
- }catch(x){d(x.message,false)}$("#b").disabled=false};
-</script></body></html>
+<script src="osm.js"></script><script type="module" src="setup.js"></script></body></html>
