@@ -19,7 +19,7 @@ globalThis.BKT = (() => {
   const range = (fuel, cc) => (RANGES[cc] || RANGE)[fuel];
   /** Narxni ko'rsatish: O'zbekistonda butun so'm (5 900), Qirg'izistonda som va tiyin (87.90). */
   const fmt = (p, cc) => cc === "kg" ? (p / 100).toFixed(2) : Math.round(p).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  const CUR = { uz: { uz: "so'm", ru: "сум", en: "UZS", ky: "сум" }, kg: { uz: "som", ru: "сом", en: "KGS", ky: "сом" } };
+  const CUR = { uz: { uz: "so'm", ru: "сум", en: "UZS", ky: "сум", kk: "сум", tg: "сӯм" }, kg: { uz: "som", ru: "сом", en: "KGS", ky: "сом", kk: "сом", tg: "сом" } };
   const cur = (cc, lang) => (CUR[cc] || CUR.uz)[lang] || (CUR[cc] || CUR.uz).ru;
   /** Haydovchi yozgan narxni o'qiydi. O'zbekistonda "5 900" yoki "5.900" = 5900 so'm. Qirg'izistonda "87.90" yoki "87,9" = 8790 tiyin. Tushunilmasa 0. */
   function parse(v, cc) {
