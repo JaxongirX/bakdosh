@@ -37,6 +37,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `usta.js`, `lib/usta.js`, `api/usta.js`: AI avto-usta (pastda)
 - `ustaxona.json`, `scripts/ustaxona.mjs`: ustaxona va shinomontajlar ro'yxati (© OpenStreetMap contributors, ODbL). Yangilash: `node scripts/ustaxona.mjs`
+- `trassa.js`, `trassa.json`, `scripts/trassa.mjs`: Marshrut bo'limidagi "Trassa bo'ylab": 14 ta asosiy yo'l (© OpenStreetMap contributors, ODbL), yo'ldan 2 km gacha shoxobchalar ketma-ket, narx va holat yoshi bilan. To'g'ridan-to'g'ri havola: `/?go=route&tr=tas-sam`. Trassa qo'shish: skriptdagi `ROUTES`, `trassa.js` va `lang/*.js` dagi shahar nomlari, keyin `node scripts/trassa.mjs`
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar

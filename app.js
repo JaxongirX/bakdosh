@@ -379,6 +379,8 @@ const statsData=()=>{const cc=ccHere();return FUELS.map(f=>{const a=S.filter(s=>
 const at0=()=>st.pos||viewCenter();
 const BK=window.BK={vow,raw:{all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+(soft(z)?"? · "+T_().unv:"")+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
  near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
+// trassa.js uchun: "3 soat oldin", "Bor edi", "Tasdiqlanmagan"
+Object.assign(BK.raw,{ago,was:k=>T_().was[k],unv:()=>T_().unv});
 // Kabinet profilni olgach chaqiradi: admin bo'lsa xarita hamma davlat shoxobchalarini ko'rsatadi
 BK.onMe=j=>{if(j&&j.admin&&!st.all){st.all=true;loadStations()}};
 staticText();theme();render();loadStations();document.addEventListener("DOMContentLoaded",()=>{initMap();if(S.length){pins();render()}});setInterval(render,60000);
