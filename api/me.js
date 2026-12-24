@@ -1,7 +1,7 @@
 import * as c from "../lib/core.js";
 import { profile, carPics, act, features, person } from "../lib/account.js";
 import { place } from "../lib/geo.js";
-import { phoneOf, must, join, enter, leave, change, recover, tgNew, tgCheck } from "../lib/login.js";
+import { phoneOf, must, who, renew, join, enter, leave, change, recover, tgNew, tgCheck } from "../lib/login.js";
 
 // GET: xizmatlar ro'yxati (hammaga ochiq). POST: shaxsiy kabinet, Telegram imzosi yoki sayt sessiyasi bilan.
 export default c.handler(async (req, res) => {
@@ -22,9 +22,10 @@ export default c.handler(async (req, res) => {
   if (b.do === "tg.new") return send(await tgNew(req));
   if (b.do === "tg.check") { const u = await tgCheck(req, res, b.key); return send(u ? await open(u) : { wait: true }); }
   if (b.do === "logout") { await leave(req, res); return send({ ok: true }); }
+  if (b.do === "who") return send({ in: !!(await who(req)) });
   const uid = await must(req);
   if (b.do === "pics") return send({ list: await carPics(uid, b.id) });
-  if (b.do === "get") return send(await open(uid));
+  if (b.do === "get") { await renew(req, res).catch(e => console.error("renew", e.message)); return send(await open(uid)); }
   if (b.do === "pass") { const code = await change(res, uid, b); return send({ ...(await profile(uid)), code }); }
   const signed = c.checkInitData(req.headers["x-init-data"], process.env.BOT_TOKEN) === uid; // saytdan kirgan Telegram foydalanuvchisida imzo bo'lmaydi
   const r = await act(uid, b, signed ? JSON.parse(new URLSearchParams(req.headers["x-init-data"]).get("user")) : null);
