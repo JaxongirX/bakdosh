@@ -33,6 +33,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
 - `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (botga yuborgan joylashuvi, o'zi tanlagan shahri, narx yozgan shoxobchasi, Vercel'ning IP sarlavhalari, telefon kodi). Faqat admin panelda ko'rinadi
+- `garage.js` (sayt, server va bot), `lib/remind.js`, `api/remind.js`: "Mening mashinam": moy, gaz ballon, sug'urta eslatmalari, takrorlash, 1 km narxi. Vercel har kuni soat 9 dan keyin (Toshkent) `/api/remind` ni chaqiradi va faqat "xabar yuborilsin" belgilangan eslatmalar egasiga yozadi
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `usta.js`, `lib/usta.js`, `api/usta.js`: AI avto-usta (pastda)
 - `ustaxona.json`, `scripts/ustaxona.mjs`: ustaxona va shinomontajlar ro'yxati (© OpenStreetMap contributors, ODbL). Yangilash: `node scripts/ustaxona.mjs`

@@ -6,6 +6,9 @@
     "api/admin.js": {
       "maxDuration": 60
     },
+    "api/remind.js": {
+      "maxDuration": 60
+    },
     "api/morning.js": {
       "maxDuration": 60
     },
@@ -14,6 +17,7 @@
     }
   },
   "crons": [
+    { "path": "/api/remind", "schedule": "0 4 * * *" },
     { "path": "/api/morning", "schedule": "0 1 * * *" },
     { "path": "/api/morning", "schedule": "0 2 * * *" }
   ],
