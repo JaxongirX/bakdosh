@@ -34,9 +34,22 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (botga yuborgan joylashuvi, o'zi tanlagan shahri, narx yozgan shoxobchasi, Vercel'ning IP sarlavhalari, telefon kodi). Faqat admin panelda ko'rinadi
 - `garage.js` (sayt, server va bot), `lib/remind.js`, `api/remind.js`: "Mening mashinam": moy, gaz ballon, sug'urta eslatmalari, takrorlash, 1 km narxi. Vercel har kuni soat 9 dan keyin (Toshkent) `/api/remind` ni chaqiradi va faqat "xabar yuborilsin" belgilangan eslatmalar egasiga yozadi
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
+- `usta.js`, `lib/usta.js`, `api/usta.js`: AI avto-usta (pastda)
+- `ustaxona.json`, `scripts/ustaxona.mjs`: ustaxona va shinomontajlar ro'yxati (© OpenStreetMap contributors, ODbL). Yangilash: `node scripts/ustaxona.mjs`
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar
+
+## AI avto-usta
+
+Kalit qo'yilmaguncha bo'lim saytda ko'rinmaydi va pul sarflanmaydi. Yoqish: Vercel → **Settings → Environment Variables**, keyin **Redeploy**.
+
+- `ANTHROPIC_API_KEY`: platform.claude.com dan olingan kalit. Uni GitHub'ga yoki chatga yozmang
+- `AI_MODEL` (shart emas): `claude-haiku-5-5` (odatda shu), `claude-sonnet-5-6` yoki `claude-opus-5-6`
+- `AI_DAILY` (shart emas): bir kishiga 24 soatda nechta savol, odatda 3
+- `AI_MONTH_USD` (shart emas): hamma foydalanuvchi uchun 30 kunlik xarajat chegarasi, odatda 10 dollar. Yetganda bo'lim o'zi to'xtaydi
+
+Savol va surat bazaga yozilmaydi. `ai_uses` jadvalida faqat hisob turadi, u birinchi savolda o'zi yaratiladi. Anthropic hisobining o'zida ham oylik chegara qo'ying.
 
 ## Rasm va shrift
 
