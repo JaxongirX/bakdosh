@@ -298,9 +298,9 @@ async function report(s,q,sid=st.sel,f=st.sf){if(blocked())return;const t=T_(),s
 if(st.reports.some(r=>my(r)&&r.sid===sid&&r.fuel===f&&now-r.at<6e5&&(r.geo||!nearMe(s0)))){toast(t.limit);haptic("warning");return}
 if(!await vow())return;const geo=nearMe(s0);if(!cloud&&st.pos&&!geo)toast(t.far);
 save("reports",{id:nid("r"),sid,fuel:f,s,q:s==="bor"?q:null,at:now,uid:st.uid,geo});if(!cloud&&(geo||!st.pos))toast(t.thanks)}
-async function setPrice(raw){if(blocked())return;const t=T_(),sid=st.sel,sf=st.sf,now=Date.now(),cc=(SI.get(sid)||{}).cc||"uz",kg=cc==="kg",v=kg?BKT.parse(raw,"kg"):Number(String(raw).replace(/[^\d]/g,""));
-if(!v){toast(kg?t.priceBadK:t.priceBad);haptic("error");return}if(!BKT.fair(st.sf,v,cc)){toast((kg?t.badK:t.badP)(fuelName(st.sf),...BKT.range(st.sf,cc).map(x=>BKT.fmt(x,cc))));haptic("error");return}
-if(st.prices.some(p=>my(p)&&p.sid===sid&&p.fuel===st.sf&&now-p.at<6e5)){toast(t.limit);return}
+async function setPrice(raw,sid=st.sel,sf=st.sf){if(blocked())return;const t=T_(),now=Date.now(),cc=(SI.get(sid)||{}).cc||"uz",kg=cc==="kg",v=kg?BKT.parse(raw,"kg"):Number(String(raw).replace(/[^\d]/g,""));
+if(!v){toast(kg?t.priceBadK:t.priceBad);haptic("error");return}if(!BKT.fair(sf,v,cc)){toast((kg?t.badK:t.badP)(fuelName(sf),...BKT.range(sf,cc).map(x=>BKT.fmt(x,cc))));haptic("error");return}
+if(st.prices.some(p=>my(p)&&p.sid===sid&&p.fuel===sf&&now-p.at<6e5)){toast(t.limit);return}
 pinOff();if(!await vow())return;save("prices",{id:nid("p"),sid,fuel:sf,p:v,geo:nearMe(SI.get(sid)),at:now,uid:st.uid});if(!cloud)toast(t.priceThanks)}
 // Shoxobcha yonida turgan odamdan "bormi?" deb so'raydi. Ruxsat berilgan bo'lsagina joyni o'zi aniqlaydi, ruxsat so'ramaydi.
 let nrs=null;const nrX=new Set(),nrHide=()=>{nrs=null;$("#nr").hidden=true};
@@ -379,8 +379,8 @@ const statsData=()=>{const cc=ccHere();return FUELS.map(f=>{const a=S.filter(s=>
 const at0=()=>st.pos||viewCenter();
 const BK=window.BK={vow,raw:{all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+(soft(z)?"? · "+T_().unv:"")+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
  near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
-// trassa.js uchun: "3 soat oldin", "Bor edi", "Tasdiqlanmagan"
-Object.assign(BK.raw,{ago,was:k=>T_().was[k],unv:()=>T_().unv});
+// trassa.js uchun: tarjimalar va holat, narx yozish
+Object.assign(BK.raw,{ago,tr:T_,report,setPrice});
 // Kabinet profilni olgach chaqiradi: admin bo'lsa xarita hamma davlat shoxobchalarini ko'rsatadi
 BK.onMe=j=>{if(j&&j.admin&&!st.all){st.all=true;loadStations()}};
 staticText();theme();render();loadStations();document.addEventListener("DOMContentLoaded",()=>{initMap();if(S.length){pins();render()}});setInterval(render,60000);

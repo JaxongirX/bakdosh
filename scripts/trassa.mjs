@@ -1,7 +1,9 @@
 // Asosiy trassalar chizig'ini (trassa.json) OpenStreetMap yo'llaridan hisoblaydi. Pullik xizmat va kalit kerak emas.
 // Ishga tushirish: node scripts/trassa.mjs
-// Ma'lumot © OpenStreetMap ishtirokchilari, ODbL. Yo'l qurilsa yoki trassa qo'shilsa, ROUTES ni yangilab qayta ishga tushiring.
+// Ma'lumot © OpenStreetMap ishtirokchilari, ODbL. Yo'l qurilsa yoki trassa qo'shilsa, trassa-list.js ni yangilab qayta ishga tushiring.
 import { writeFileSync, existsSync, readFileSync } from "node:fs";
+import "../trassa-list.js";
+const { ROUTES } = globalThis.BKTR;
 
 // Shahar nuqtalari: yo'l shu nuqtaga eng yaqin katta yo'ldan boshlanadi
 const P = {
@@ -10,23 +12,6 @@ const P = {
   ang: [41.0167, 70.1436], koq: [40.5286, 70.9425], far: [40.3842, 71.7843], and: [40.7821, 72.3442], nam: [40.9983, 71.6726],
   bis: [42.8746, 74.5698], bal: [42.4602, 76.1870], krk: [42.4907, 78.3936], osh: [40.5140, 72.8161], jal: [40.9333, 73.0000], tok: [41.8767, 72.9417],
 };
-// [id, davlat, shaharlar ketma-ketligi]
-const ROUTES = [
-  ["tas-sam", "uz", ["tas", "gul", "jiz", "sam"]],
-  ["tas-far", "uz", ["tas", "ang", "koq", "far"]],
-  ["tas-and", "uz", ["tas", "ang", "koq", "and"]],
-  ["tas-nam", "uz", ["tas", "ang", "nam"]],
-  ["sam-bux", "uz", ["sam", "nav", "bux"]],
-  ["sam-qar", "uz", ["sam", "qar"]],
-  ["sam-ter", "uz", ["sam", "shb", "guz", "ter"]],
-  ["qar-ter", "uz", ["qar", "guz", "ter"]],
-  ["bux-qar", "uz", ["bux", "qar"]],
-  ["bux-urg", "uz", ["bux", "urg"]],
-  ["urg-nuk", "uz", ["urg", "nuk"]],
-  ["nuk-qon", "uz", ["nuk", "qon"]],
-  ["bis-osh", "kg", ["bis", "tok", "jal", "osh"]],
-  ["bis-krk", "kg", ["bis", "bal", "krk"]],
-];
 const REL = { uz: 196240, kg: 178009 }, KINDS = ["motorway", "trunk", "primary", "trunk_link", "primary_link", "secondary"];
 const SLOW = { primary: 1.2, primary_link: 1.2, secondary: 1.5 }; // masofa teng bo'lsa, katta yo'l afzal
 const CACHE = process.env.TRASSA_CACHE; // ixtiyoriy: yuklangan yo'llar turadigan papka
