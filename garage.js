@@ -89,6 +89,6 @@
   }
   /** Oxirgi 6 oy xarajati, yangisi birinchi. */
   const months = (logs, today) => Array.from({ length: 6 }, (_, i) => { const m = addMonths(today.slice(0, 7) + "-01", -i).slice(0, 7); return { m, sum: logs.reduce((n, x) => n + (x.data.date.startsWith(m) ? x.data.sum : 0), 0) }; });
-  g.BKG = { KIND, MONTHS, SOON_D, SOON_KM, s, money, addMonths, due, next, left, perKm, months,
+  g.BKGar = { KIND, MONTHS, SOON_D, SOON_KM, s, money, addMonths, due, next, left, perKm, months,
     icon: r => KIND[r.kind]?.i || "🔔", note: (d, l) => `${s(l)[d.st === "due" ? "due" : "soon"]}: ${d.name || ""}` };
 })(globalThis);
