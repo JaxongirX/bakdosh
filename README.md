@@ -31,7 +31,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/ads.js`: admin panelning "Telegram bot" bo'limi: obunachilar hisobi (`users.joined/src/off`), reklama yuborish. Manba havolasi: `t.me/bakdosh_bot?start=<nom>`
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
-- `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (o'zi tanlagan shahri, Vercel'ning IP sarlavhalari, narx yozgan shoxobchasi). Faqat admin panelda ko'rinadi
+- `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (o'zi tanlagan shahri, narx yozgan shoxobchasi, Vercel'ning IP sarlavhalari, telefon kodi). Faqat admin panelda ko'rinadi
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
