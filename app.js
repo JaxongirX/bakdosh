@@ -169,7 +169,7 @@ function langMenu(open){const cur=LANGS.find(x=>x[0]===st.lang)||LANGS[0],t=T_()
  document.querySelector("header").classList.toggle("lswo",open)}
 const langOpen=()=>$("#lang").querySelector("[aria-expanded=true]")!==null;
 function langToggle(open,focus){langMenu(open);if(open){const b=$("#lml [aria-checked=true]");if(b)b.focus()}else if(focus){const b=$("[data-lsw]");if(b)b.focus()}}
-function staticText(){const t=T_();document.documentElement.lang=st.lang;
+function staticText(){const t=T_();document.documentElement.lang=st.lang;if(map)full(document.body.classList.contains("mapfs"));
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
 langMenu(false);
 const dv=$("#dist").value;const og=(c,i)=>`<option value="${i}">${esc(rgN(c))}</option>`;$("#dist").innerHTML=`<option value="">${t.regP}</option>`+BKG.map((g,i)=>(g[3]||"uz")===st.cc?og(g,i):"").join("")+`<optgroup label="${esc(t.ccG)}"><option value="cc:${st.cc==="kg"?"uz":"kg"}">${esc(st.cc==="kg"?t.ccUz:t.ccKg)}</option></optgroup>`;$("#dist").value=dv;tumans(true);$("#tum").setAttribute("aria-label",t.allD);
