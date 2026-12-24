@@ -24,7 +24,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/login.js`: saytdan login va parol bilan kirish
 - `cars.js`: mashina markalari va modellari ro'yxati
 - `lib/push.js`, `sw.js`: saytdagi va telefondagi bildirishnomalar (Web Push, kalit bazada o'zi yaratiladi)
-- `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
+- `osm.js` (`fetchEv`): elektromobil zaryadlash joylari. Holati: bo'sh joy bor, hozir band (1 soat ko'rsatiladi), ishlamayapti; bazada benzinniki kabi `events` da, `q`=0 bo'sh, 2 band
 - `trust.js` (sayt, server va bot): yozilgan narx va holatga qachon ishonish qoidalari (narx va tasdiq faqat 300 m ichidan, uzoqdan yozilgan holat faqat sariq, narx oralig'i `RANGE`, tasdiqlar, "noto'g'ri" ovozlari)
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `nets.js` (sayt va server): nomi yoki tarmog'idan yoqilg'i turi, tarmoqlarning Toshkentdagi narxi (sanasi va manbasi bilan; vaqti-vaqti bilan yangilang)
@@ -34,9 +34,22 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
 - `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (botga yuborgan joylashuvi, o'zi tanlagan shahri, narx yozgan shoxobchasi, Vercel'ning IP sarlavhalari, telefon kodi). Faqat admin panelda ko'rinadi
 - `lib/account.js`: profil, xizmatlar va admin uchun baza amallari
+- `usta.js`, `lib/usta.js`, `api/usta.js`: AI avto-usta (pastda)
+- `ustaxona.json`, `scripts/ustaxona.mjs`: ustaxona va shinomontajlar ro'yxati (© OpenStreetMap contributors, ODbL). Yangilash: `node scripts/ustaxona.mjs`
 - `privacy.html`: qanday ma'lumot saqlanishi
 - `api/telegram.js`, `lib/bot.js`: bot
 - `lib/core.js`: baza va qoidalar
+
+## AI avto-usta
+
+Kalit qo'yilmaguncha bo'lim saytda ko'rinmaydi va pul sarflanmaydi. Yoqish: Vercel → **Settings → Environment Variables**, keyin **Redeploy**.
+
+- `ANTHROPIC_API_KEY`: platform.claude.com dan olingan kalit. Uni GitHub'ga yoki chatga yozmang
+- `AI_MODEL` (shart emas): `claude-haiku-5-5` (odatda shu), `claude-sonnet-5-6` yoki `claude-opus-5-6`
+- `AI_DAILY` (shart emas): bir kishiga 24 soatda nechta savol, odatda 3
+- `AI_MONTH_USD` (shart emas): hamma foydalanuvchi uchun 30 kunlik xarajat chegarasi, odatda 10 dollar. Yetganda bo'lim o'zi to'xtaydi
+
+Savol va surat bazaga yozilmaydi. `ai_uses` jadvalida faqat hisob turadi, u birinchi savolda o'zi yaratiladi. Anthropic hisobining o'zida ham oylik chegara qo'ying.
 
 ## Rasm va shrift
 

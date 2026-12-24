@@ -8,6 +8,9 @@
     },
     "api/morning.js": {
       "maxDuration": 60
+    },
+    "api/usta.js": {
+      "maxDuration": 60
     }
   },
   "crons": [

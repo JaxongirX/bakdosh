@@ -6,9 +6,10 @@
 // - admin yozgan (adm) -> qayerda turganidan qat'i nazar darhol ishonchli, undan oldingi holat xabarlari hisobga olinmaydi
 // - FAR dan oldingi xabarlar eski qoida bilan baholanadi (uzoqdagi 1 odam tasdig'i yetgan); ular 48 soatda o'zi yo'qoladi
 // - ishonchli holat 2 soat, tasdiqlanmagani 1 soat "hozirgi" hisoblanadi; ishonchlisi 12 soatgacha och rangda (recent), qolgani 48 soatgacha sariqda
+// - elektr zaryadlash: "bor" = ishlayapti, q=0 bo'sh joy bor, q=1..2 hozir band. Bandlik tez o'zgaradi: oxirgi xabar bo'yicha va faqat BUSY davomida ko'rsatiladi, keyin "ishlayapti"ning o'zi qoladi
 // - ko'pchilik (kamida 2 kishi) "noto'g'ri" desa -> ko'rsatilmaydi
 globalThis.BKT = (() => {
-  const HOUR = 36e5, TTL = 14 * 24 * HOUR, FAR = Date.UTC(2026, 11, 20, 10);
+  const HOUR = 36e5, TTL = 14 * 24 * HOUR, FAR = Date.UTC(2026, 11, 20, 10), BUSY = HOUR;
   // Bozordagi narx oralig'i (so'm), 2026-yil dekabr. Undan tashqaridagi narx qabul qilinmaydi va ko'rsatilmaydi. Bozor o'zgarsa, shu yerni yangilang.
   const RANGE = { metan: [4500, 7500], propan: [7000, 16000], ai80: [8000, 15000], ai92: [10000, 20500], ai95: [13000, 25000], diesel: [12000, 23000], ev: [500, 10000] };
   // Qirg'iziston: narx tiyinda saqlanadi (1 som = 100 tiyin), chunki u yerda narx tiyingacha yoziladi (87.90 som).
@@ -69,7 +70,8 @@ globalThis.BKT = (() => {
       if (r.s === "bor") { yes += w; if (r.q >= 0 && r.q <= 2 && r.q !== null) q[r.q] += w; } else no += w;
       if (r.at > last.at) last = r;
     }
-    const top = Math.max(...q), qi = top > 0 ? q.indexOf(top) : null;
+    const top = Math.max(...q); let qi = top > 0 ? q.indexOf(top) : null;
+    if (fuel === "ev") { const l = rs.filter(r => r.s === "bor" && r.q >= 0 && r.q !== null && now - r.at <= BUSY).sort((a, b) => b.at - a.at)[0]; qi = l ? (l.q ? 2 : 0) : null; }
     let k = yes >= no ? "go" : "no";
     if (k === "go" && qi === 2) k = "wait";
     const won = rs.filter(r => (r.s === "bor") === (k !== "no")), v = won.some(r => of(d, r).v === "ok") ? "ok" : "wait";
