@@ -29,6 +29,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `nets.js` (sayt va server): nomi yoki tarmog'idan yoqilg'i turi, tarmoqlarning Toshkentdagi narxi (sanasi va manbasi bilan; vaqti-vaqti bilan yangilang)
 - `lib/ads.js`: admin panelning "Telegram bot" bo'limi: obunachilar hisobi (`users.joined/src/off`), reklama yuborish. Manba havolasi: `t.me/bakdosh_bot?start=<nom>`
+- `lib/partners.js`, `partners.js`, `admin-partners.js`: hamkorlar (moyka, servis, shinomontaj) va chegirmasi. Admin panelning "Hamkorlar" bo'limida qo'shiladi, muddati tugagani saytdan o'zi olinadi
 - `lib/backup.js`, `scripts/restore.mjs`: shifrlangan zaxira nusxa va uni qaytarish
 - `vendor/`: xarita kutubxonasi (Leaflet 1.9.4) va QR kod (qrcode-generator 2.0.4, MIT), tashqi saytdan olinmaydi
 - `lib/geo.js`: foydalanuvchilar qaysi davlat va hududdan (botga yuborgan joylashuvi, o'zi tanlagan shahri, narx yozgan shoxobchasi, Vercel'ning IP sarlavhalari, telefon kodi). Faqat admin panelda ko'rinadi
