@@ -199,7 +199,7 @@ document.addEventListener("focusout",e=>{if(e.target.id==="pin")setTimeout(()=>{
 // Klaviatura maydonni yopib qo'ysa, faqat oynaning o'zi suriladi
 if(window.visualViewport)visualViewport.addEventListener("resize",()=>{if(!typing())return;const v=visualViewport,d=$("#pform").getBoundingClientRect().bottom+12-v.offsetTop-v.height;if(d>0)$("#sheet").scrollTop+=d});
 function render(){
-if(typing()){late=true;return}late=false;
+if(typing()){late=true;return}late=false;if(BK.part)BK.part.draw(); // hamkorlar: partners.js
 const t=T_();
 legend();
 $("#fuels").innerHTML=`<button class="chip" data-f="all" aria-pressed="${st.fuel==="all"}">${ic("flame")}<span class="lo">${t.allF}</span><span class="sh2">${t.all}</span></button>`+FUELS.map(f=>`<button class="chip" data-f="${f}" aria-pressed="${f===st.fuel}"><i${CH[f][1]==="pump"||CH[f][1]==="tank"?"":" class=f"} style="color:${CH[f][0]}">${ic(CH[f][1])}</i><span>${fuelName(f)}<small>${t.cs[FUELS.indexOf(f)]}</small></span></button>`).join("");
@@ -240,7 +240,7 @@ window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadd
 const li=document.querySelector("li.st.sel");if(li&&innerWidth>=1000)li.scrollIntoView({block:"nearest"})}
 // Nomlar xaritada: bir-birini yopmaydiganlari chiqadi, yaqinlashtirgan sari ko'payadi.
 const TT=[];let ctx=null;
-function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();
+function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();if(BK.part&&BK.part.on)return;
 ctx=ctx||document.createElement("canvas").getContext("2d");ctx.font="700 10.5px Onest,OnestF,system-ui,sans-serif";
 const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),z0=pinR({},{k:"none"}),hh=z0*2.9,ww=z0+1,box=P.map(o=>[o.c.x-ww,o.c.y-hh,o.c.x+ww,o.c.y+1,o.s.id]);box.push([0,0,62,106,null]);
 const w8=o=>(o.x.k!=="none"?0:2)+(o.s.n||o.s.b?0:1);P.sort((a,b)=>w8(a)-w8(b));
@@ -372,7 +372,7 @@ window.addEventListener("load",tgInit);
 const ccHere=()=>st.cc;
 const statsData=()=>{const cc=ccHere();return FUELS.map(f=>{const a=S.filter(s=>s.cc===cc).map(s=>price(s.id,f)).filter(Boolean).sort((x,y)=>(y.v==="ok")-(x.v==="ok")||x.p-y.p),k=a.map(p=>p.p).sort((x,y)=>x-y);return a.length?{f,n:a.length,med:k[Math.floor((k.length-1)/2)],lo:k[0],hi:k[k.length-1],best:a.slice(0,3),cc}:null}).filter(Boolean)};
 const at0=()=>st.pos||viewCenter();
-const BK=window.BK={vow,raw:{all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+(soft(z)?"? · "+T_().unv:"")+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
+const BK=window.BK={vow,word:k=>T_()[k],raw:{map:()=>map,layer:()=>layer,all:()=>S,get:id=>SI.get(id),name:sname,price,km,center:at0,fuels:FUELS,toast,status:(id,f)=>{const z=status(id,f);return z.at?stx(z.k,f)+(soft(z)?"? · "+T_().unv:"")+" · "+ago(z.at):""}},pick,dark,here:()=>!!st.pos,
  near:f=>{const c=at0();return S.filter(s=>s.f.includes(f)||status(s.id,f).k==="go").map(s=>({id:s.id,la:s.la,lo:s.lo,name:sname(s),km:km(c[0],c[1],s.la,s.lo)})).sort((a,b)=>a.km-b.km).slice(0,10).map(x=>{const z=status(x.id,f);return{...x,k:z.k,txt:z.at?stx(z.k,f)+" · "+ago(z.at):""}})},stats:statsData,top:i=>T_().top[i],st,esc,toast,haptic,render,sheet:id=>sheet(id),close:closeSheet,fuel:f=>T_().fuel[f],station:id=>{const s=SI.get(id);return s&&{name:sname(s),sub:[s.a,s.c].filter(Boolean).join(", ")||s.f.map(fuelName).join(", ")}}};
 // Kabinet profilni olgach chaqiradi: admin bo'lsa xarita hamma davlat shoxobchalarini ko'rsatadi
 BK.onMe=j=>{if(j&&j.admin&&!st.all){st.all=true;loadStations()}};

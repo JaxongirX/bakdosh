@@ -1,4 +1,5 @@
 import { q, handler, saveStations, SCHEMA } from "../lib/core.js";
+import { partners } from "../lib/partners.js";
 import "../osm.js";
 import "../nets.js";
 
@@ -20,6 +21,11 @@ async function enrich(rows) {
 }
 export default handler(async (req, res) => {
   const load = new URL(req.url, "http://x").searchParams.get("load");
+  if (load === "partners") { // hamkor chegirmalari (partners.js)
+    const p = await partners();
+    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=60");
+    return res.status(200).json({ p });
+  }
   if (load === "ev") {
     const have = await q("SELECT 1 FROM stations WHERE id ~ '^[nwr]' AND fuels='ev' LIMIT 1");
     let list = null, why = "";

@@ -52,7 +52,7 @@
       ]
     },
     {
-      "source": "/(admin|admin\\.html|admin\\.js|setup|setup\\.html|setup\\.js)",
+      "source": "/(admin|admin\\.html|admin\\.js|admin-partners\\.js|setup|setup\\.html|setup\\.js)",
       "headers": [
         {
           "key": "Cache-Control",
