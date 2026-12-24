@@ -24,7 +24,7 @@ Tokenni hech qachon GitHub'ga yozmang.
 - `lib/login.js`: saytdan login va parol bilan kirish
 - `cars.js`: mashina markalari va modellari ro'yxati
 - `lib/push.js`, `sw.js`: saytdagi va telefondagi bildirishnomalar (Web Push, kalit bazada o'zi yaratiladi)
-- `osm.js` (`fetchEv`): elektromobil zaryadlash joylari
+- `osm.js` (`fetchEv`): elektromobil zaryadlash joylari. Holati: bo'sh joy bor, hozir band (1 soat ko'rsatiladi), ishlamayapti; bazada benzinniki kabi `events` da, `q`=0 bo'sh, 2 band
 - `trust.js` (sayt, server va bot): yozilgan narx va holatga qachon ishonish qoidalari (narx va tasdiq faqat 300 m ichidan, uzoqdan yozilgan holat faqat sariq, narx oralig'i `RANGE`, tasdiqlar, "noto'g'ri" ovozlari)
 - `i18n.js` (sayt va bot): server xabarlari va joy nomlarining ruscha, inglizcha tarjimasi (yangi xato xabari qo'shsangiz, shu yerga ham yozing)
 - `nets.js` (sayt va server): nomi yoki tarmog'idan yoqilg'i turi, tarmoqlarning Toshkentdagi narxi (sanasi va manbasi bilan; vaqti-vaqti bilan yangilang)
