@@ -144,7 +144,9 @@ const COL={go:"#18a858",wait:"#18a858",no:"#dc2f3f",old:"#f5b800",none:"#9aa3b2"
 const lab=(x,f)=>x.k==="old"?T_().was[x.was]:stx(x.k,f),soft=x=>x.v==="wait"||x.k==="old"&&!x.recent,tcl=x=>soft(x)?"tuq":x.k==="wait"&&x.f==="ev"?"tbusy":"t"+(x.recent?x.was:x.k),ask1=x=>soft(x)&&x.k!=="old",dot=(s,x)=>soft(x)?COL.old:x.recent?COL[x.was+"2"]:x.k==="wait"&&x.f==="ev"?COL.busy:COL[x.k]; // soft: tasdiqlanmagan yoki eski xabar, sariq va "?" bilan chiziladi
 
 // Ishonch qoidalari trust.js da, server va bot bilan bitta.
-const status=(sid,fuel)=>BKT.status(st,sid,fuel),price=(sid,fuel)=>BKT.price(st,sid,fuel,undefined,(SI.get(sid)||{}).cc||"uz");
+// Ko'p shoxobchada xabar ham, narx ham yo'q: ular uchun hisoblab o'tirilmaydi, aks holda xarita surilganda telefon qotadi.
+const NO={k:"none",at:null,qi:null,v:null},idx=k=>{let a,n,m;return id=>{if(a!==st[k]||n!==a.length){a=st[k];n=a.length;m=new Set(a.map(x=>x.sid))}return m.has(id)}},hasR=idx("reports"),hasP=idx("prices");
+const status=(sid,fuel)=>hasR(sid)?BKT.status(st,sid,fuel):{...NO},price=(sid,fuel)=>hasP(sid)?BKT.price(st,sid,fuel,undefined,(SI.get(sid)||{}).cc||"uz"):null;
 // Narx shoxobcha davlati pulida: O'zbekistonda so'm, Qirg'izistonda som va tiyin (narx obyektida cc bor)
 const pm=x=>BKT.fmt(x.p,x.cc),cu=x=>x&&x.cc==="kg"?BKT.cur("kg",st.lang):T_().cur;
 const vb=e=>{const t=T_();return e.v!=="ok"?`<b class="un">${e.s?t.farS:t.unv}${e.ok?" · ✓"+e.ok:""}</b>`:`<b class="sure">${e.geo?t.onS:e.adm?t.admS:t.cfm}${e.ok?" · ✓"+e.ok:""}</b>`};
@@ -153,7 +155,7 @@ const ask=e=>{const t=T_();return e&&!my(e)&&!st.confirms.some(c=>c.rid===e.id&&
 const refP=(s,f)=>s.cc==="uz"&&BKN.ref(s.n,s.b,s.la,s.lo,f),refF=s=>["ai92","ai95","diesel"].find(f=>(st.fuel==="all"||st.fuel===f)&&s.f.includes(f)&&refP(s,f));
 const refHTML=(s,f)=>{const t=T_(),x=s.f.includes(f)&&refP(s,f);if(!x)return"";const d=new Date(x.at);return`<div class="nx"><span>${t.netP(x.net)}</span><div class="big">${x.p.length>1?`${money(x.p[0])} <small>${t.loc92}</small> · ${money(x.p[1])} <small>${t.imp92}</small>`:money(x.p[0])+` <small>${t.cur}</small>`}</div><div class="sub">${String(d.getUTCDate()).padStart(2,"0")}.${String(d.getUTCMonth()+1).padStart(2,"0")}.${d.getUTCFullYear()} · <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.src)}</a> · ${t.netN}</div></div>`};
 // Na haydovchi narxi, na tarmoq narxi bo'lsa: atrofdagi (60 km) kamida 3 shoxobcha narxining o'rtasi. Metan narxi deyarli bir xil, shuning uchun u yetmasa, respublika bo'yicha olinadi.
-let avM=new Map(),avS=null,avL=null;const avgP=(s,f)=>{if(f==="ev"||!s.f.includes(f))return null;if(avS!==st.prices||avL!==S){avS=st.prices;avL=S;avM=new Map();for(const z of S){for(const g of told().get(z.id)||[]){const p=price(z.id,g),k=g+"|"+z.cc;if(p){if(!avM.has(k))avM.set(k,[]);avM.get(k).push([z.la,z.lo,p.p])}}}}
+let avM=new Map(),avS=null,avL=null;const avgP=(s,f)=>{if(f==="ev"||!s.f.includes(f))return null;if(avS!==st.prices||avL!==S){avS=st.prices;avL=S;avM=new Map();const T=told();for(const z of S){for(const g of T.get(z.id)||[]){const p=price(z.id,g),k=g+"|"+z.cc;if(p){if(!avM.has(k))avM.set(k,[]);avM.get(k).push([z.la,z.lo,p.p])}}}}
 const cc=s.cc,a=avM.get(f+"|"+cc)||[],r=cc==="kg"?10:50,mid=b=>{const v=b.map(x=>x[2]).sort((x,y)=>x-y);return Math.round(v[v.length>>1]/r)*r},n=a.filter(x=>km(s.la,s.lo,x[0],x[1])<=60);return n.length>=3?{p:mid(n),n:n.length,cc}:f==="metan"&&cc==="uz"&&a.length>=10?{p:mid(a),n:a.length,u:1,cc}:null};
 const avgF=s=>FUELS.find(f=>(st.fuel==="all"||st.fuel===f)&&avgP(s,f));
 const avgHTML=(s,f)=>{const t=T_(),x=avgP(s,f);return x?`<div class="nx"><span>${(x.u?t.avgU:t.avgP)(x.n)}</span><div class="big">≈ ${pm(x)} <small>${cu(x)}</small></div><div class="sub">${t.avgN} · ${t.netN}</div></div>`:""};
@@ -180,7 +182,7 @@ function ic(k){return`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function thumb(s){return`<i class="kb2" style="background:${s.f.length?isEv(s)?KIND.ev:s.f.includes("metan")?KIND.metan:s.f.includes("propan")?KIND.propan:PET:PET}">${ic(isEv(s)?"bolt":"flame")}</i>`}
 
 function legend(){const t=T_(),i=(c,n)=>`<span><i style="background:${c}"></i>${n}</span>`,f=st.fuel;
-$("#legend").innerHTML=i(COL.go,f==="ev"?stx("go",f):t.st.go)+(f==="ev"?i(COL.busy,stx("wait",f)):f==="all"?i(COL.busy,fuelName("ev")+": "+t.evU[1]):"")+i(COL.no,f==="ev"?stx("no",f):t.st.no)+i(COL.go2,t.legRec)+i(COL.old,t.legUnv)+i(COL.none,t.legNone)}
+$("#legend").innerHTML=i(COL.go,f==="ev"?stx("go",f):t.st.go)+(f==="ev"?i(COL.busy,stx("wait",f)):f==="all"?i(COL.busy,fuelName("ev")+": "+t.evU[1]):"")+i(COL.no,f==="ev"?stx("no",f):t.st.no)+i(COL.go2,t.legRec)+i(COL.old,t.legUnv)+i("#fff;box-shadow:inset 0 0 0 2px "+PK[""],t.legNone)}
 function viewCenter(){if(map){const c=map.getCenter();return[c.lat,c.lng]}return st.pos||CEN()}
 function inView(s){if(!map)return true;return map.getBounds().contains([s.la,s.lo])}
 let LV=[];
@@ -217,8 +219,7 @@ const all=S.filter(s=>has(s)&&(!Q||hit(s))&&(!st.rad||km(zr[0],zr[1],s.la,s.lo)<
 // "Hammasi"da eng yangi xabar qaysi yoqilg'iga tegishli bo'lsa, o'sha ko'rsatiladi
 const stat=s=>{if(!A)return{...status(s.id,st.fuel),f:st.fuel};let z={k:"none",at:null,f:null};if(act.has(s.id))for(const f of FUELS){const y=status(s.id,f);if(y.at&&(!z.at||y.at>z.at))z={...y,f}}return z};
 const act=new Set(st.reports.map(r=>r.sid).filter(i=>SI.has(i)));
-if(layer){const top=[],show=new Set(all.map(s=>s.id));for(const s of S){const m=MK.get(s.id);if(!show.has(s.id)){if(layer.hasLayer(m))layer.removeLayer(m);continue}
-const x=stat(s);m.options.soft=soft(x);m.setStyle({fillColor:dot(s,x),radius:pinR(s,x)});if(!layer.hasLayer(m))layer.addLayer(m);if(x.at&&soft(x))m.bringToFront();else if(x.at)top.push(m)}top.forEach(m=>m.bringToFront())}
+drawPins(all,stat);
 const prices=s=>(A?FUELS:[st.fuel]).map(f=>price(s.id,f)).filter(Boolean);
 let V=(G?all:all.filter(inView)).map(s=>{const ps=prices(s);return{s,x:stat(s),ps,p:ps[0]||null,d:km(ref[0],ref[1],s.la,s.lo)}});
 labels(G?V.filter(v=>inView(v.s)):V);
@@ -233,22 +234,40 @@ if(st.sel)sheet(st.sel,true);
 }
 // Kutilgan narsa bormi: yoqilg'i bor, zaryadlashda esa bo'sh joy bor (lib/core.js dagi here() bilan bir xil)
 const up=x=>x.f==="ev"?x.k==="go"&&x.qi===0:x.k==="go"||x.k==="wait";
-// Olov belgili nuqta: yuqorida joyni, rangida holatni bildiradi
-const pinR=(s,x)=>{const z=map?map.getZoom():12;return(z<11?6:z<13?9:z<15?12:15)*(s.id===st.hi?1.3:x.k==="none"?.8:1.15)};
-let Pin=null;function pinClass(Lf){const bo=new Path2D("M2-28.500-5.500-18.500H-.8L-2.200-11 5.500-21.500H.8z"),body=new Path2D("M0 0C-3-5-11-12-11-20a11 11 0 0 1 22 0C11-12 3-5 0 0z"),fl=new Path2D("M0-28c.4 3 5 5 5 9.500a5 5 0 0 1-10 0c0-1.800.8-3 1.800-4 .3 1.100.8 1.700 1.400 1.900C-2-23.500-1.200-26.300 0-28z");
-Pin=Lf.CircleMarker.extend({_updateBounds(){const r=this._radius*1.35+3,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r*2.2],[p.x+r,p.y+4])},_containsPoint(p){const r=this._radius+5,c=this._point;return Math.abs(p.x-c.x)<=r&&p.y<=c.y+6&&p.y>=c.y-r*2.5},
-_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11;c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=5;c.shadowOffsetY=2;const C=this.options.fillColor,q=this.options.soft;c.fillStyle=C;c.fill(body);c.shadowColor="transparent";c.strokeStyle="#fff";c.lineWidth=2;c.stroke(body);c.fillStyle=q?"#3a2a00":"#fff";if(q){c.font="800 15px Onest,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("?",0,-19.5)}else c.fill(this.options.ev?bo:fl);c.restore()}})}
+// Nuqta: belgisi yoqilg'i turini (tepadagi tugmalardagidek), ichining rangi holatni bildiradi. Xabar yo'q bo'lsa ichi oq.
+const PK={metan:KIND.metan,propan:KIND.propan,ev:KIND.ev,pump:"#1f2a44","":"#6b7488"},pk=s=>{const f=st.fuel!=="all"?st.fuel:isEv(s)?"ev":["metan","propan"].find(x=>s.f.includes(x))||s.f[0]||"";return f&&!PK[f]?"pump":f};
+const pinR=(s,x)=>{const z=map?map.getZoom():12;return(z<11?9:z<13?10.5:z<15?12:15)*(s.id===st.hi?1.3:x.k==="none"?1:1.15)};
+let Pin=null,Clu=null;function pinClass(Lf){const body=new Path2D("M0 0C-3-5-11-12-11-20a11 11 0 0 1 22 0C11-12 3-5 0 0z"),I={metan:new Path2D("M12 2c.7 4 7 6.500 7 12.500a7 7 0 0 1-14 0c0-2.500 1.200-4.200 2.600-5.500.3 1.500 1 2.300 1.900 2.700C9.200 8 10.200 4.400 12 2z"),ev:new Path2D("M13.500 2 4.500 14H11l-1 8 9-12.500h-6.500z"),propan:new Path2D("M9 2h6v3.500H9zM9 6.500h6a3 3 0 0 1 3 3V19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V9.500a3 3 0 0 1 3-3z"),pump:new Path2D("M5.500 3H13a2 2 0 0 1 2 2v16H3.500V5a2 2 0 0 1 2-2zM6 6v5h6.500V6z")},hose=new Path2D("M15 11h2.500v6a1.800 1.800 0 0 0 3.500 0V9l-3-3");
+// Barmoq bilan tegish oson bo'lsin: kichik nuqtaning ham bosiladigan joyi kamida 32 px
+Pin=Lf.CircleMarker.extend({_updateBounds(){const r=this._radius*1.35+6,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r*2.4],[p.x+r,p.y+6])},_containsPoint(p){const r=this._radius,c=this._point;return Math.abs(p.x-c.x)<=Math.max(16,r+4)&&p.y<=c.y+6&&p.y>=c.y-Math.max(34,r*2.9)},
+_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,k=this._radius/11,o=this.options,q=o.soft,K=PK[o.kind],pale=q||o.pale,ink=o.none?K:pale?"#2b2000":"#fff";c.save();c.translate(p.x,p.y);c.scale(k,k);c.shadowColor="rgba(20,26,46,.4)";c.shadowBlur=5;c.shadowOffsetY=2;c.fillStyle=o.none?"#fff":o.fillColor;c.fill(body);c.shadowColor="transparent";c.strokeStyle=o.none?K:"#fff";c.lineWidth=2;c.stroke(body);
+c.translate(0,-20);c.fillStyle=c.strokeStyle=ink;if(I[o.kind]){c.save();c.scale(.62,.62);c.translate(-12,-12);c.fill(I[o.kind],"evenodd");if(o.kind==="pump"){c.lineWidth=2;c.stroke(hose)}c.restore()}else{c.beginPath();c.arc(0,0,3.500,0,7);c.fill()}
+if(q){c.beginPath();c.arc(9,-8,6,0,7);c.fillStyle="#2b2000";c.fill();c.fillStyle="#fff";c.font="800 10px Onest,system-ui,sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("?",9,-7.500)}c.restore()}});
+// Bir-birining ustiga tushadigan shoxobchalar: ichida soni, chetidagi halqada turlari
+Clu=Lf.CircleMarker.extend({_containsPoint(p){return p.distanceTo(this._point)<=Math.max(20,this._radius+3)},_updateBounds(){const r=this._radius+8,p=this._point;this._pxBounds=new Lf.Bounds([p.x-r,p.y-r],[p.x+r,p.y+r])},
+_updatePath(){const R=this._renderer;if(!R._drawing||this._empty())return;const c=R._ctx,p=this._point,r=this._radius,o=this.options;c.save();c.translate(p.x,p.y);c.shadowColor="rgba(20,26,46,.35)";c.shadowBlur=6;c.shadowOffsetY=2;c.fillStyle="#fff";c.beginPath();c.arc(0,0,r+1.500,0,7);c.fill();c.shadowColor="transparent";c.lineWidth=4;let a=-Math.PI/2;for(const[k,n]of o.parts){const e=a+n/o.n*2*Math.PI;c.strokeStyle=PK[k];c.beginPath();c.arc(0,0,r-2,a,e);c.stroke();a=e}
+c.fillStyle="#141a2e";c.font=`800 ${o.n>99?12:13}px Onest,system-ui,sans-serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(o.n,0,.5);c.restore()}})}
+/** Xaritaga nuqtalarni chizadi. Faqat zum, filtr yoki xabarlar o'zgarsa qayta chiziladi, surilganda emas. */
+let drawn="",one=new Set(),many=[];
+function drawPins(all,stat){if(!layer||!map)return;const z=map.getZoom(),R=z>=17?0:z>=14?24:z>=12?30:40,rows=all.map(s=>[s,stat(s)]),key=[z,st.fuel,st.hi,rows.map(([s,x])=>s.id+(x.at?dot(s,x)+(soft(x)?"?":""):"")).join()].join("|");if(key===drawn&&layer.getLayers().length)return;drawn=key;
+const solo=[],grid=new Map(),G=[];for(const[s,x]of rows){if(!R||s.id===st.hi||x.at&&(z>=10||!soft(x))){solo.push([s,x]);continue}
+const p=map.project([s.la,s.lo],z),gx=Math.floor(p.x/R),gy=Math.floor(p.y/R);let g=null,b=R;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const q of grid.get((gx+i)+":"+(gy+j))||[]){const d=p.distanceTo(q.p);if(d<b){b=d;g=q}}
+if(g)g.m.push([s,x]);else{g={p,m:[[s,x]]};G.push(g);const k=gx+":"+gy;grid.has(k)?grid.get(k).push(g):grid.set(k,[g])}}
+layer.clearLayers();many=[];for(const g of G){if(g.m.length<2){solo.unshift(g.m[0]);continue}const n=g.m.length,la=g.m.reduce((a,m)=>a+m[0].la,0)/n,lo=g.m.reduce((a,m)=>a+m[0].lo,0)/n,P=new Map();for(const[s]of g.m)P.set(pk(s),(P.get(pk(s))||0)+1);
+const c=new Clu([la,lo],{radius:Math.min(23,13+Math.log2(n)*1.400),n,parts:Object.keys(PK).filter(k=>P.has(k)).map(k=>[k,P.get(k)])});c.on("click",()=>{const B=window.L.latLngBounds(g.m.map(m=>[m[0].la,m[0].lo])),to=Math.min(17,Math.max(map.getBoundsZoom(B,false,window.L.point(50,60)),z+1));map.setView(B.getCenter(),to)});many.push(c);layer.addLayer(c)}
+one=new Set(solo.map(v=>v[0].id));solo.sort((a,b)=>(a[0].id===st.hi)-(b[0].id===st.hi)||!!a[1].at-!!b[1].at||soft(b[1])-soft(a[1]));
+for(const[s,x]of solo){const m=MK.get(s.id);if(!m)continue;Object.assign(m.options,{soft:soft(x),pale:!!x.recent,none:!x.at,kind:x.at&&x.f?(PK[x.f]?x.f:"pump"):pk(s),fillColor:dot(s,x),radius:pinR(s,x)});m._radius=m.options.radius;layer.addLayer(m)}}
 // Nuqta bosilganda chiqadigan kichik oyna
 function pop(s){st.hi=s.id;render();const t=T_(),c=st.pos||viewCenter(),ps=FUELS.map(f=>price(s.id,f)).filter(Boolean),p=ps.find(z=>z.fuel===st.fuel)||ps[0];
 window.L.popup({closeButton:false,offset:[0,-pinR(s,{k:"none"})*2.7],autoPanPadding:[14,14]}).setLatLng([s.la,s.lo]).setContent(`<button class="pop" data-s="${s.id}"><i class="th">${thumb(s)}</i><span><b>${esc(sname(s))}</b>${p?`<b class="pp">${fuelName(p.fuel)} · ${pm(p)} ${cu(p)}</b>${p.v==="ok"?"":`<small class="un">${t.unv}</small><br>`}`:t.noP+"<br>"}${ic("pin")}${km(c[0],c[1],s.la,s.lo).toFixed(1)} km</span>${ic("next")}</button>`).openOn(map);
 const li=document.querySelector("li.st.sel");if(li&&innerWidth>=1000)li.scrollIntoView({block:"nearest"})}
 // Nomlar xaritada: bir-birini yopmaydiganlari chiqadi, yaqinlashtirgan sari ko'payadi.
 const TT=[];let ctx=null;
-function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();
+function labels(V){if(!map||!window.L)return;for(const t of TT.splice(0))t.remove();const z=map.getZoom();V=V.filter(v=>one.has(v.s.id));const few=V.length<=15;
 ctx=ctx||document.createElement("canvas").getContext("2d");ctx.font="700 10.5px Onest,OnestF,system-ui,sans-serif";
-const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),z0=pinR({},{k:"none"}),hh=z0*2.9,ww=z0+1,box=P.map(o=>[o.c.x-ww,o.c.y-hh,o.c.x+ww,o.c.y+1,o.s.id]);box.push([0,0,62,106,null]);
+const size=map.getSize(),P=V.map(v=>({s:v.s,x:v.x,c:map.latLngToContainerPoint([v.s.la,v.s.lo])})),z0=pinR({},{k:"none"}),hh=z0*2.9,ww=z0+1,box=P.map(o=>[o.c.x-ww,o.c.y-hh,o.c.x+ww,o.c.y+1,o.s.id]);box.push([0,0,62,150,null]);for(const m of many){const c=map.latLngToContainerPoint(m.getLatLng()),r=m._radius+1;box.push([c.x-r,c.y-r,c.x+r,c.y+r,null])}
 const w8=o=>(o.x.k!=="none"?0:2)+(o.s.n||o.s.b?0:1);P.sort((a,b)=>w8(a)-w8(b));
-for(const o of P){if(TT.length>=150)break;const txt=label(o.s),w=ctx.measureText(txt).width+2,{x,y}=o.c;
+for(const o of P){if(TT.length>=150)break;if(z<15&&!o.s.n&&!o.s.b||z<12&&!few&&!o.x.at)continue;const txt=label(o.s),w=ctx.measureText(txt).width+2,{x,y}=o.c;
 for(const [dir,bx] of[["bottom",[x-w/2,y+2,x+w/2,y+14]],["right",[x+ww+2,y-hh/2-6,x+ww+2+w,y-hh/2+6]],["left",[x-ww-2-w,y-hh/2-6,x-ww-2,y-hh/2+6]]]){
 if(bx[0]<2||bx[1]<2||bx[2]>size.x-2||bx[3]>size.y-2||box.some(z=>z[4]!==o.s.id&&bx[0]<z[2]&&bx[2]>z[0]&&bx[1]<z[3]&&bx[3]>z[1]))continue;
 box.push([...bx,null]);TT.push(window.L.tooltip({permanent:true,direction:dir,offset:dir==="bottom"?[0,2]:dir==="right"?[ww+2,-hh/2]:[-ww-2,-hh/2],className:"lb",opacity:1}).setLatLng([o.s.la,o.s.lo]).setContent(esc(txt)).addTo(map));break}}}
@@ -330,9 +349,12 @@ else if(t.dataset.c){if(blocked())return;const rid=t.dataset.c;if(st.confirms.so
 else if(t.hasAttribute("data-retry")){loadStations()}
 else if(t.id==="loc"){locate()}});
 function locate(){const bad=()=>toast(T_().noLoc),tg=window.Telegram&&window.Telegram.WebApp;
-const got=(la,lo)=>{if(st.plc)noFind();st.pos=[la,lo];$("#dist").value="";tumans();st.area=false;if(map){if(meMarker)meMarker.remove();meMarker=window.L.marker(st.pos,{interactive:false,icon:window.L.divIcon({className:"",iconSize:[46,46],html:'<div class="mepin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></div>'})}).addTo(map);const near=S.filter(s=>st.fuel==="all"||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
+const got=(la,lo)=>{if(st.plc)noFind();st.pos=[la,lo];$("#dist").value="";tumans();st.area=false;if(map){if(meMarker)meMarker.remove();meMarker=window.L.marker(st.pos,{interactive:false,icon:window.L.divIcon({className:"",iconSize:[30,30],html:'<div class="mepin"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21 3 3 10.500l7.500 3L13.500 21z"/></svg></div>'})}).addTo(map);const near=S.filter(s=>st.fuel==="all"||s.f.includes(st.fuel)).map(s=>[km(la,lo,s.la,s.lo),s]).sort((a,b)=>a[0]-b[0]).slice(0,4).filter(x=>x[0]<60);
 if(near.length)map.fitBounds([st.pos,...near.map(x=>[x[1].la,x[1].lo])],{padding:[30,30],maxZoom:15,animate:false});else map.setView(st.pos,14,{animate:false})}render()};
-const geo=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>got(p.coords.latitude,p.coords.longitude),bad,{timeout:8000,enableHighAccuracy:true}):bad();
+const wait=on=>{for(const e of document.querySelectorAll("#loc,.gl"))e.classList.toggle("lwt",on)},end=f=>(...a)=>{wait(false);f(...a)};
+// GPS bino ichida javob bermasa, taxminiy (Wi-Fi) joylashuv olinadi. Ruxsat berilmagan bo'lsa, qayta so'ralmaydi.
+const ask=(hi,no)=>navigator.geolocation.getCurrentPosition(end(p=>got(p.coords.latitude,p.coords.longitude)),no,{timeout:hi?8000:10000,maximumAge:60000,enableHighAccuracy:hi});
+const geo=()=>{if(!navigator.geolocation)return bad();wait(true);ask(true,e=>e.code===1?end(bad)():ask(false,end(bad)))};
 const m=tg&&tg.initData&&tg.isVersionAtLeast("8.0")&&tg.LocationManager;if(!m)return geo();
 const go=()=>m.getLocation(l=>l?got(l.latitude,l.longitude):geo());m.isInited?go():m.init(go)}
 document.addEventListener("keydown",e=>{if(langOpen()&&e.target.closest&&e.target.closest("#lang")){const b=[...document.querySelectorAll("#lml button")],i=b.indexOf(document.activeElement);if(e.key==="Escape"||e.key==="Tab"){if(e.key==="Escape")e.preventDefault();langToggle(false,e.key==="Escape");return}if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=b[(i+(e.key==="ArrowDown"?1:b.length-1))%b.length];if(n)n.focus();return}if(e.key==="Home"||e.key==="End"){e.preventDefault();b[e.key==="Home"?0:b.length-1].focus();return}}if(e.key==="Escape"&&st.sel)closeSheet();if(e.key==="Enter"&&e.target.matches("li.st"))sheet(e.target.dataset.s)});
@@ -343,14 +365,20 @@ $("#find").addEventListener("keydown",e=>{if(e.key!=="Enter")return;clearTimeout
 $("#rad").addEventListener("change",e=>{st.rad=+e.target.value;if(st.rad&&!st.pos)locate();render()});
 // ---- Xarita (Leaflet + OpenStreetMap) ----
 function initMap(){const Lf=window.L;if(!Lf||!Lf.map)return;
-pinClass(Lf);map=Lf.map("map",{preferCanvas:true,zoomControl:true,attributionControl:true}).setView(CEN(),12);{const G=Lf.control({position:"topleft"});G.onAdd=()=>{const d=Lf.DomUtil.create("div","leaflet-bar"),a=Lf.DomUtil.create("a","gl",d);a.href="#";a.setAttribute("role","button");a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/></svg>';a.title=T_().near;a.setAttribute("aria-label",T_().near);Lf.DomEvent.disableClickPropagation(d);a.onclick=e=>{e.preventDefault();$("#loc").click()};return d};G.addTo(map)}
-const tiles=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
-let tileErr=0;tiles.on("tileerror",()=>{if(++tileErr===4)toast(T_().mapOff)});
+pinClass(Lf);map=Lf.map("map",{renderer:Lf.canvas({padding:.5}),zoomControl:true,attributionControl:true}).setView(CEN(),12);{const G=Lf.control({position:"topleft"});G.onAdd=()=>{const d=Lf.DomUtil.create("div","leaflet-bar"),a=Lf.DomUtil.create("a","gl",d);a.href="#";a.setAttribute("role","button");a.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="2.500" fill="currentColor"/><path d="M12 2v3.500M12 18.500V22M2 12h3.500M18.500 12H22"/></svg>';a.title=T_().near;a.setAttribute("aria-label",T_().near);Lf.DomEvent.disableClickPropagation(d);a.onclick=e=>{e.preventDefault();$("#loc").click()};return d};G.addTo(map);const F=Lf.control({position:"topright"});F.onAdd=()=>{const d=Lf.DomUtil.create("div","leaflet-bar"),b=Lf.DomUtil.create("a","gl fsb",d);b.href="#";b.setAttribute("role","button");Lf.DomEvent.disableClickPropagation(d);b.onclick=e=>{e.preventDefault();full(!document.body.classList.contains("mapfs"))};return d};F.addTo(map);full(false)}
+const tiles=Lf.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,updateWhenIdle:false,keepBuffer:3,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>'}).addTo(map);
+let tileErr=0;tiles.on("tileerror",e=>{const i=e.tile,u=i.src;if(!i.again){i.again=1;setTimeout(()=>{if(i.isConnected)i.src=u},1500)}else if(++tileErr===4)toast(T_().mapOff)}); // internet uzilib qolsa, kvadrat bir marta qayta so'raladi
 layer=Lf.layerGroup().addTo(map);
-let h;map.on("moveend",()=>{clearTimeout(h);h=setTimeout(render,120)})}
+let h;map.on("movestart",()=>clearTimeout(h));map.on("moveend",()=>{clearTimeout(h);h=setTimeout(render,120)})}
+// Xaritani butun ekranga ochish. Yoqilg'i tugmalari tepada qoladi, pastdagi menyu bosilsa yopiladi.
+const FS={uz:["Xaritani kattalashtirish","Xaritani kichraytirish"],ru:["Развернуть карту","Свернуть карту"],en:["Full-screen map","Exit full screen"],ky:["Картаны чоңойтуу","Картаны кичирейтүү"],kk:["Картаны үлкейту","Картаны кішірейту"],tg:["Харитаро калон кардан","Харитаро хурд кардан"]};
+function full(on){const b=document.querySelector(".fsb"),was=document.body.classList.contains("mapfs"),t=(FS[st.lang]||FS.uz)[on?1:0];document.body.classList.toggle("mapfs",on);if(b){b.title=t;b.setAttribute("aria-label",t);b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><path d="${on?"M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5":"M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"}"/></svg>`}
+if(on!==was){map.invalidateSize({animate:false});render()}}
+document.addEventListener("click",e=>{if(document.body.classList.contains("mapfs")&&e.target.closest("#nav"))full(false)},true);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!st.sel&&document.body.classList.contains("mapfs"))full(false)});
 function setStations(rows){S=rows.filter(r=>st.all||(r[9]||"uz")===st.cc).map(r=>({id:r[0],n:r[1],la:r[2],lo:r[3],f:(r[4]||[]).filter(f=>FUELS.includes(f)),b:r[5]||"",a:r[6]||"",c:r[7]||"",pl:r[8]||"",cc:r[9]||"uz"}));SI.clear();for(const s of S)SI.set(s.id,s);
 pins();st.load="ok";render()}
-function pins(){if(layer){layer.clearLayers();MK.clear();for(const s of S){const m=new Pin([s.la,s.lo],{radius:9,fillColor:COL.none,ev:isEv(s)});m.on("click",()=>pop(s));MK.set(s.id,m)}}}
+function pins(){if(layer){layer.clearLayers();drawn="";MK.clear();for(const s of S){const m=new Pin([s.la,s.lo],{radius:9});m.on("click",()=>pop(s));MK.set(s.id,m)}}}
 // Zaryadlash joylari bazada hali bo'lmasa, server ularni OpenStreetMap'dan yuklab oladi
 // Hozirgi ro'yxatga yangi qatorlarni qo'shadi (zaryadlash va Qirg'iziston bir vaqtda kelsa ham biri ikkinchisini o'chirmaydi)
 function addRows(add){const h=new Set(S.map(x=>x.id));setStations(S.map(x=>[x.id,x.n,x.la,x.lo,x.f,x.b,x.a,x.c,x.pl].concat(x.cc!=="uz"?[x.cc]:[])).concat(add.filter(r=>!h.has(r[0]))))}
@@ -368,7 +396,8 @@ try{const rows=await window.BakdoshOSM.fetchLive();if(!rows.length)throw 0;LS.se
 catch(e){if(c&&c.s&&c.s.length){setStations(c.s);return}st.load="fail";render()}}
 
 function tgInit(){const tg=window.Telegram&&window.Telegram.WebApp;if(!tg||tgInit.done)return;tgInit.done=true;
-try{tg.ready();tg.expand();if(tg.colorScheme&&!LS.get("bk_theme",null))document.documentElement.dataset.theme=tg.colorScheme;theme();if(tg.BackButton)tg.BackButton.onClick(closeSheet);
+try{tg.ready();tg.expand();if(tg.isVersionAtLeast&&tg.isVersionAtLeast("7.7"))tg.disableVerticalSwipes(); // aks holda xarita pastga surilsa, Telegram ilovani yopib yuboradi
+if(tg.colorScheme&&!LS.get("bk_theme",null))document.documentElement.dataset.theme=tg.colorScheme;theme();if(tg.BackButton)tg.BackButton.onClick(closeSheet);
 const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS.set("bk_uid",st.uid)}
 if(u&&!LS.get("bk_lang",null)&&!/[?&]l=/.test(location.search)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render();if(BK.onLang)BK.onLang()}}}catch(e){}}
 window.addEventListener("load",tgInit);
