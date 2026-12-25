@@ -1,1 +1,9 @@
-{ "functions": { "api/stations.js": { "maxDuration": 60 } } }
+{
+  "functions": {
+    "api/stations.js": { "maxDuration": 60 },
+    "api/telegram.js": { "maxDuration": 60 },
+    "api/cron.js": { "maxDuration": 60 },
+    "api/data.js": { "maxDuration": 30 }
+  },
+  "crons": [{ "path": "/api/cron", "schedule": "0 4 * * *" }]
+}

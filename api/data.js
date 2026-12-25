@@ -12,6 +12,8 @@ export default c.handler(async (req, res) => {
   const uid = c.checkInitData(req.headers["x-init-data"], process.env.BOT_TOKEN);
   if (!uid) throw new c.Bad("Telegram orqali kiring", "auth", 401);
   const b = req.body || {};
+  await c.ready();
+  await c.q("INSERT INTO users(id,seen) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen", [uid, Date.now()]);
   if (b.kind === "me") {
     const subs = await c.q("SELECT sid,fuel FROM subs WHERE uid=$1", [uid]);
     return res.status(200).json({ uid: c.alias(uid), points: await c.points(uid), subs: subs.map(s => s.sid + "|" + s.fuel) });

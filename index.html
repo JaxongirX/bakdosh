@@ -152,7 +152,7 @@ ago:["hozirgina",m=>m+" daqiqa oldin",h=>h+" soat oldin",d=>d+" kun oldin"],q:["
 nobody:"Hali hech kim yozmagan",cur:"so'm",per:"/",avail:"Hozir bormi?",tapRep:"Bir tugmani bosing",
 r0:"Bor",r0s:"navbat yo'q",r1:"Bor",r1s:"navbat o'rtacha",r2:"Bor",r2s:"navbat katta",r3:"Yo'q",r3s:"tugagan",
 price:"Narx",noPrice:"Narx hali yozilmagan",newPrice:"Yangi narx",save:"Saqlash",confirmPrice:"Narx to'g'ri",confirmed:n=>n?"✓ "+n+" kishi tasdiqladi":"Hali tasdiqlanmagan",
-priceBad:"Narxni so'mda yozing, masalan 5900",priceThanks:"Rahmat! Narx yangilandi, +5 ball",
+priceBad:"Narxni so'mda yozing, masalan 5900",priceThanks:"Rahmat! Narx yangilandi, +5 ball",official:"✓ rasmiy",owner:"Shoxobcha egasimisiz?",
 route:"Yo'l",alertOn:"Kuzatilmoqda ✓",alertOff:"Kelsa xabar ber",appeared:"paydo bo'ldi",
 recent:"Oxirgi xabarlar",none:"Hozircha xabar yo'q.",trust:"ishonch",right:"To'g'ri",wrong:"Noto'g'ri",you:"siz",rated:"baholadingiz",noGeo:"joyi tekshirilmagan",
 limit:"Bitta shoxobchaga 10 daqiqada bir marta yozish mumkin",far:"Shoxobchadan uzoqdasiz, xabaringiz kamroq hisoblanadi",thanks:"Rahmat! +10 ball",thanks2:"Rahmat! +2 ball",
@@ -178,7 +178,7 @@ ago:["только что",m=>m+" мин назад",h=>h+" ч назад",d=>d+
 nobody:"Пока никто не отметил",cur:"сум",per:"/",avail:"Есть сейчас?",tapRep:"Нажмите одну кнопку",
 r0:"Есть",r0s:"без очереди",r1:"Есть",r1s:"средняя очередь",r2:"Есть",r2s:"большая очередь",r3:"Нет",r3s:"закончилось",
 price:"Цена",noPrice:"Цену ещё не указали",newPrice:"Новая цена",save:"Сохранить",confirmPrice:"Цена верная",confirmed:n=>n?"✓ подтвердили: "+n:"Ещё не подтверждено",
-priceBad:"Укажите цену в сумах, например 5900",priceThanks:"Спасибо! Цена обновлена, +5 баллов",
+priceBad:"Укажите цену в сумах, например 5900",priceThanks:"Спасибо! Цена обновлена, +5 баллов",official:"✓ официально",owner:"Вы владелец заправки?",
 route:"Маршрут",alertOn:"Отслеживаю ✓",alertOff:"Сообщить, когда появится",appeared:"появилось",
 recent:"Последние отметки",none:"Пока отметок нет.",trust:"доверие",right:"Верно",wrong:"Неверно",you:"вы",rated:"вы оценили",noGeo:"место не проверено",
 limit:"Отмечать одну заправку можно раз в 10 минут",far:"Вы далеко от заправки, отметка учитывается слабее",thanks:"Спасибо! +10 баллов",thanks2:"Спасибо! +2 балла",
@@ -204,7 +204,7 @@ ago:["just now",m=>m+" min ago",h=>h+" h ago",d=>d+" d ago"],q:["no queue","some
 nobody:"No reports yet",cur:"UZS",per:"/",avail:"Available now?",tapRep:"Tap one button",
 r0:"Yes",r0s:"no queue",r1:"Yes",r1s:"some queue",r2:"Yes",r2s:"long queue",r3:"No",r3s:"sold out",
 price:"Price",noPrice:"No price yet",newPrice:"New price",save:"Save",confirmPrice:"Price is right",confirmed:n=>n?"✓ confirmed by "+n:"Not confirmed yet",
-priceBad:"Enter the price in UZS, e.g. 5900",priceThanks:"Thanks! Price updated, +5 points",
+priceBad:"Enter the price in UZS, e.g. 5900",priceThanks:"Thanks! Price updated, +5 points",official:"✓ official",owner:"Own this station?",
 route:"Directions",alertOn:"Watching ✓",alertOff:"Tell me when it's back",appeared:"is available",
 recent:"Latest reports",none:"No reports yet.",trust:"trust",right:"Correct",wrong:"Wrong",you:"you",rated:"rated",noGeo:"location not checked",
 limit:"You can report a station once every 10 minutes",far:"You're far from the station, your report counts less",thanks:"Thanks! +10 points",thanks2:"Thanks! +2 points",
@@ -261,7 +261,7 @@ function price(sid,fuel){let best=null;const cut=Date.now()-14*864e5;for(const p
 if(!best)return null;const ok=st.confirms.filter(c=>c.rid===best.id&&c.ok&&c.uid!==best.uid).length;return{...best,ok}}
 function myPoints(){if(cloud)return cloud.points;return st.reports.filter(r=>r.uid===st.uid).length*10+st.prices.filter(p=>p.uid===st.uid).length*5+st.confirms.filter(c=>c.uid===st.uid).length*2}
 const fuelName=f=>T_().fuel[f][0],unit=f=>T_().fuel[f][1];
-const priceHTML=p=>p?`${money(p.p)} <small>${T_().cur}${T_().per}${unit(p.fuel)}</small>`:`<small>${T_().noPrice}</small>`;
+const priceHTML=p=>p?`${money(p.p)} <small>${T_().cur}${T_().per}${unit(p.fuel)}${p.o?" · "+T_().official:""}</small>`:`<small>${T_().noPrice}</small>`;
 
 function staticText(){const t=T_();document.documentElement.lang=st.lang;
 document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);
@@ -328,7 +328,7 @@ $("#sbody").innerHTML=`<div class="sh"><div><div class="nm" id="sname">${esc(sna
 <div class="card2"><div class="lbl">${t.price} · ${fuelName(st.sf)}</div><div class="big">${priceHTML(p)}</div>${p?`<div class="sub">${ago(p.at)} · ${t.confirmed(p.ok)}</div>`:""}
 ${canOk?`<button class="ok" data-pok="${esc(p.id)}">✓ ${t.confirmPrice}</button>`:""}
 <form class="prow" id="pform"><input id="pin" inputmode="numeric" pattern="[0-9 ]*" placeholder="${t.newPrice}, ${t.cur}/${unit(st.sf)}" aria-label="${t.newPrice}" value="${esc(pv)}"><button type="submit">${t.save}</button></form></div>
-<div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button></div>
+<div class="links"><a href="https://yandex.uz/maps/?rtext=~${s.la},${s.lo}&rtt=auto" target="_blank" rel="noopener">🧭 Yandex</a><a href="https://www.google.com/maps/dir/?api=1&destination=${s.la},${s.lo}" target="_blank" rel="noopener">🧭 Google</a><button class="sec" data-sub>🔔 ${st.subs[key]?t.alertOn:t.alertOff}</button><a href="https://t.me/bakdosh_bot?start=own_${encodeURIComponent(s.id)}" target="_blank" rel="noopener">🏪 ${t.owner}</a></div>
 <h3>${t.recent}</h3>${rs.length?`<ul class="rl">${rs.map(r=>{const c=cf(r.id),ok=c.filter(z=>z.ok).length,bad=c.length-ok,mine=r.uid===st.uid,did=c.some(z=>z.uid===st.uid);return`<li><span>${r.s==="bor"?t.st.go+(r.q>=0&&r.q<=2?", "+t.q[r.q]:""):t.st.no} · ${ago(r.at)}${r.geo?"":" · "+t.noGeo} · ${t.trust} ${T(r.uid).toFixed(1)} · ✓${ok} ✗${bad}</span>${mine?`<span>${t.you}</span>`:did?`<span>${t.rated}</span>`:`<span><button data-c="${esc(r.id)}" data-ok="1">${t.right}</button> <button data-c="${esc(r.id)}" data-ok="0">${t.wrong}</button></span>`}</li>`}).join("")}</ul>`:`<p class="sub">${t.none}</p>`}
 <p class="note">${cloud?t.noteDb:t.note}</p>`;
 $("#sheet").classList.add("on");if(!keep)$("#sheet .x").focus();
@@ -430,7 +430,8 @@ else{const sum=pnum(v.sum);if(!sum){toast(p.needSum);haptic("error");return}d.fi
 haptic("success");pStore();reprofile();toast(p.saved)}
 document.addEventListener("change",e=>{const el=e.target.closest("[data-pf]");if(!el)return;const[a,b]=el.dataset.pf.split("."),d=pd(),k=b||a;let v=el.value.trim();
 if(k==="year"||k==="odo"||k==="oilEvery")v=pnum(v);else if(k==="plate"||k==="vin"||k==="techpass")v=v.toUpperCase();
-if(v===""||v===0)v=null;if(b)d[a][b]=v;else d[a]=v;if(el.tagName==="INPUT"&&el.type!=="date")el.value=v==null?"":v;pStore();pRefresh()});
+if(v===""||v===0)v=null;if(b)d[a][b]=v;else d[a]=v;
+if(a==="due"&&v&&cloud&&cloud.me&&!LS.get("bk_wa",false))try{window.Telegram.WebApp.requestWriteAccess(ok=>{if(ok)LS.set("bk_wa",true)})}catch(e){}if(el.tagName==="INPUT"&&el.type!=="date")el.value=v==null?"":v;pStore();pRefresh()});
 
 // ---- Xarita (Leaflet + OpenStreetMap) ----
 function initMap(){const Lf=window.L;if(!Lf||!Lf.map)return;
@@ -454,6 +455,7 @@ const u=tg.initDataUnsafe&&tg.initDataUnsafe.user;if(u&&!db){st.uid="tg"+u.id;LS
 if(u&&!LS.get("bk_lang",null)){const l=pickLang(u.language_code);if(l&&l!==st.lang){st.lang=l;staticText();render()}}}catch(e){}}
 window.addEventListener("load",tgInit);
 staticText();initMap();render();loadStations();setInterval(render,60000);
+if(location.hash==="#profil")profile();
 function live(d){db=d;st.db=true;staticText();const since=Date.now()-6*3600e3,psince=Date.now()-14*864e5;
 d.collection("reports").where("at",">",since).onSnapshot(s=>{st.reports=s.docs.map(x=>x.data());render()},()=>toast(T_().loadErr));
 d.collection("prices").where("at",">",psince).onSnapshot(s=>{st.prices=s.docs.map(x=>x.data());render()},()=>{});

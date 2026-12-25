@@ -1,5 +1,5 @@
 import * as c from "../lib/core.js";
-import { tg } from "../lib/bot.js";
+import { tg, setCommands } from "../lib/bot.js";
 
 // setup.html ishlatadi. SETUP_KEY siz hech narsa qilmaydi.
 export default c.handler(async (req, res) => {
@@ -9,7 +9,7 @@ export default c.handler(async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
   const b = req.body || {};
   if (b.do === "db") {
-    for (const s of c.SCHEMA) await c.q(s);
+    await c.ready();
     return res.status(200).json({ ok: true });
   }
   if (b.do === "stations") {
@@ -27,9 +27,9 @@ export default c.handler(async (req, res) => {
     const origin = "https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || req.headers.host);
     const me = await tg("getMe", {});
     if (!me.ok) throw new c.Bad("Bot tokeni noto'g'ri");
-    const h = await tg("setWebhook", { url: origin + "/api/telegram", secret_token: c.hookSecret(), allowed_updates: ["message", "callback_query"] });
+    const h = await tg("setWebhook", { url: origin + "/api/telegram", secret_token: c.hookSecret(), allowed_updates: ["message", "callback_query", "inline_query"] });
     if (!h.ok) throw new c.Bad("Telegram: " + h.description);
-    await tg("setMyCommands", { commands: [{ command: "start", description: "Boshlash" }] });
+    await setCommands();
     await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "Xarita", web_app: { url: origin } } });
     return res.status(200).json({ bot: me.result.username });
   }
